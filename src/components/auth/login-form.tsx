@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useTransition } from 'react';
-import { Button } from '@/components/ui/button';
 import { loginAction } from '@/app/actions/auth-actions';
 import {
   Mail,
@@ -12,7 +11,6 @@ import {
   AlertCircle,
   HelpCircle,
   X,
-  ShieldCheck,
   ArrowRight,
 } from 'lucide-react';
 
@@ -42,11 +40,11 @@ export function LoginForm({ initialError }: LoginFormProps) {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setError('Please enter your corporate email address');
+      setError('Please enter your email address');
       return;
     }
     if (!password) {
-      setError('Please enter your account password');
+      setError('Please enter your password');
       return;
     }
 
@@ -58,7 +56,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
       try {
         await loginAction(formData);
       } catch (err: unknown) {
-        // Next.js redirect throws a NEXT_REDIRECT digest error which shouldn't be handled as user error
+        // Next.js redirect throws a NEXT_REDIRECT digest error which should bubble to Next.js router
         if (err && typeof err === 'object' && 'digest' in err) {
           const digest = String((err as { digest?: string }).digest || '');
           if (digest.startsWith('NEXT_REDIRECT')) {
@@ -72,22 +70,22 @@ export function LoginForm({ initialError }: LoginFormProps) {
   };
 
   return (
-    <div className="w-full space-y-6">
-      {/* Error Alert Banner */}
+    <div className="w-full space-y-5">
+      {/* Error Alert */}
       {error && (
         <div
           role="alert"
-          className="relative flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50/90 p-4 text-xs text-rose-900 shadow-xs dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200 animate-fade-in"
+          className="flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-950/40 p-3.5 text-xs text-red-200"
         >
-          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
+          <AlertCircle className="h-4 w-4 shrink-0 text-red-400 mt-0.5" />
           <div className="flex-1">
-            <p className="font-semibold text-rose-800 dark:text-rose-300">Authentication Failed</p>
-            <p className="mt-0.5 text-rose-700 dark:text-rose-400 leading-relaxed">{error}</p>
+            <p className="font-semibold text-red-300">Unable to sign in</p>
+            <p className="mt-0.5 text-red-300/90 leading-relaxed">{error}</p>
           </div>
           <button
             type="button"
             onClick={() => setError(null)}
-            className="text-rose-500 hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-100 p-0.5 rounded-md transition-colors"
+            className="text-red-400 hover:text-red-200 p-0.5 transition-colors"
             aria-label="Dismiss error"
           >
             <X className="h-4 w-4" />
@@ -101,13 +99,13 @@ export function LoginForm({ initialError }: LoginFormProps) {
         <div className="space-y-1.5">
           <label
             htmlFor="email-input"
-            className="block text-xs font-semibold text-slate-700 dark:text-slate-300 tracking-tight"
+            className="block text-xs font-medium text-slate-300"
           >
-            Corporate Email
+            Email Address
           </label>
-          <div className="relative">
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Mail className="h-4 w-4 text-slate-400 dark:text-slate-500" />
+          <div className="relative flex items-center rounded-xl border border-slate-800 bg-[#0a0c12] focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500/50 transition-colors">
+            <div className="pointer-events-none pl-3.5 text-slate-500">
+              <Mail className="h-4 w-4" />
             </div>
             <input
               id="email-input"
@@ -120,7 +118,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@company.com"
               disabled={isPending}
-              className="block w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 placeholder:text-slate-400 shadow-xs transition-all duration-150 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-emerald-500 dark:focus:ring-emerald-500/20"
+              className="w-full bg-transparent py-2.5 pl-2.5 pr-4 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
         </div>
@@ -130,21 +128,21 @@ export function LoginForm({ initialError }: LoginFormProps) {
           <div className="flex items-center justify-between">
             <label
               htmlFor="password-input"
-              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 tracking-tight"
+              className="block text-xs font-medium text-slate-300"
             >
               Password
             </label>
             <button
               type="button"
               onClick={() => setShowForgotModal(true)}
-              className="text-[11px] font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 hover:underline transition-colors"
+              className="text-xs text-emerald-400 hover:text-emerald-300 hover:underline transition-colors"
             >
               Forgot password?
             </button>
           </div>
-          <div className="relative">
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Lock className="h-4 w-4 text-slate-400 dark:text-slate-500" />
+          <div className="relative flex items-center rounded-xl border border-slate-800 bg-[#0a0c12] focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500/50 transition-colors">
+            <div className="pointer-events-none pl-3.5 text-slate-500">
+              <Lock className="h-4 w-4" />
             </div>
             <input
               id="password-input"
@@ -158,14 +156,14 @@ export function LoginForm({ initialError }: LoginFormProps) {
               onKeyUp={handlePasswordKey}
               placeholder="••••••••••••"
               disabled={isPending}
-              className="block w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-xs font-medium text-slate-900 placeholder:text-slate-400 shadow-xs transition-all duration-150 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-emerald-500 dark:focus:ring-emerald-500/20"
+              className="w-full bg-transparent py-2.5 pl-2.5 pr-10 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             />
             <button
               type="button"
               tabIndex={-1}
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition-colors"
+              className="absolute right-3 text-slate-500 hover:text-slate-300 transition-colors"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -177,91 +175,86 @@ export function LoginForm({ initialError }: LoginFormProps) {
 
           {/* Caps Lock Indicator */}
           {capsLockActive && (
-            <p className="flex items-center gap-1.5 text-[11px] font-medium text-amber-600 dark:text-amber-400 pt-0.5">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+            <p className="flex items-center gap-1.5 text-[11px] font-medium text-amber-400 pt-0.5">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
               Caps Lock is turned ON
             </p>
           )}
         </div>
 
-        {/* Remember Device Checkbox */}
-        <div className="flex items-center justify-between pt-1">
+        {/* Remember Me */}
+        <div className="flex items-center pt-1">
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="h-4 w-4 rounded-md border-slate-300 text-emerald-600 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-900 dark:checked:bg-emerald-600"
+              className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-emerald-600 focus:ring-emerald-500/30"
             />
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
-              Keep me signed in for 7 days
+            <span className="text-xs text-slate-400 hover:text-slate-300">
+              Keep me signed in
             </span>
           </label>
         </div>
 
         {/* Submit Button */}
-        <Button
+        <button
           type="submit"
           disabled={isPending}
-          className="w-full h-10 mt-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs tracking-tight shadow-md shadow-slate-900/10 active:scale-[0.99] transition-all duration-150 dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:text-white dark:shadow-emerald-950/40"
+          className="w-full h-11 mt-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-medium text-sm transition-all duration-150 shadow-md shadow-emerald-950/60 disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
         >
           {isPending ? (
-            <span className="flex items-center justify-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Authenticating workspace...</span>
-            </span>
+            <>
+              <Loader2 className="h-4 w-4 animate-spin text-white" />
+              <span>Signing in...</span>
+            </>
           ) : (
-            <span className="flex items-center justify-center gap-1.5">
-              <span>Sign In to Workspace</span>
-              <ArrowRight className="h-3.5 w-3.5 ml-0.5 transition-transform group-hover:translate-x-0.5" />
-            </span>
+            <>
+              <span>Sign In</span>
+              <ArrowRight className="h-4 w-4" />
+            </>
           )}
-        </Button>
+        </button>
       </form>
 
       {/* Forgot Password Modal */}
       {showForgotModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in">
-          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="w-full max-w-sm rounded-2xl border border-slate-800 bg-[#12151e] p-6 shadow-2xl text-left">
             <div className="flex items-start justify-between">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <HelpCircle className="h-5 w-5" />
               </div>
               <button
                 type="button"
                 onClick={() => setShowForgotModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
+                className="text-slate-500 hover:text-slate-300"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="mt-4 space-y-2">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Credential Recovery Assistance
+              <h3 className="text-sm font-semibold text-white">
+                Password Recovery
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Bricky employs strict cryptographic zero-trust access control. To reset your
-                corporate workspace credentials, please contact your System Super Administrator or
-                email corporate IT security.
+              <p className="text-xs text-slate-400 leading-relaxed">
+                To reset your credentials, please contact your organization&apos;s Super Administrator or IT security team.
               </p>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
-                <p className="font-semibold text-slate-900 dark:text-white">
-                  Primary Super Administrator:
-                </p>
-                <p className="font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 text-[11px]">
+              <div className="rounded-xl border border-slate-800 bg-[#0a0c12] p-3 text-xs text-slate-300">
+                <p className="text-slate-400 text-[11px]">Primary Super Admin:</p>
+                <p className="font-mono text-emerald-400 font-medium mt-0.5">
                   ss@gmail.com
                 </p>
               </div>
             </div>
             <div className="mt-5">
-              <Button
+              <button
                 type="button"
-                variant="outline"
                 onClick={() => setShowForgotModal(false)}
-                className="w-full text-xs"
+                className="w-full h-9 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-xs font-medium text-slate-200 transition-colors"
               >
-                Return to Login
-              </Button>
+                Close
+              </button>
             </div>
           </div>
         </div>
