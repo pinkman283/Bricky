@@ -3,10 +3,10 @@ import { cn } from '@/lib/utils';
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (
-    <div className="relative w-full overflow-auto">
+    <div className="relative w-full overflow-auto rounded-xl border border-slate-200/70 bg-white/70 shadow-2xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/70">
       <table
         ref={ref}
-        className={cn('w-full caption-bottom text-sm', className)}
+        className={cn('w-full caption-bottom text-xs', className)}
         {...props}
       />
     </div>
@@ -16,7 +16,11 @@ Table.displayName = 'Table';
 
 const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
   ({ className, ...props }, ref) => (
-    <thead ref={ref} className={cn('[&_tr]:border-b bg-slate-50 dark:bg-slate-900/50', className)} {...props} />
+    <thead
+      ref={ref}
+      className={cn('border-b border-slate-200/80 bg-slate-50/80 dark:border-slate-800/80 dark:bg-slate-900/60', className)}
+      {...props}
+    />
   )
 );
 TableHeader.displayName = 'TableHeader';
@@ -25,7 +29,7 @@ const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes
   ({ className, ...props }, ref) => (
     <tbody
       ref={ref}
-      className={cn('[&_tr:last-child]:border-0', className)}
+      className={cn('divide-y divide-slate-100 dark:divide-slate-800/60', className)}
       {...props}
     />
   )
@@ -36,7 +40,7 @@ const TableFooter = React.forwardRef<HTMLTableSectionElement, React.HTMLAttribut
   ({ className, ...props }, ref) => (
     <tfoot
       ref={ref}
-      className={cn('border-t bg-slate-100/50 font-medium [&>tr]:last:border-b-0 dark:bg-slate-800/50', className)}
+      className={cn('border-t border-slate-200 bg-slate-50/80 font-medium dark:border-slate-800 dark:bg-slate-900/50', className)}
       {...props}
     />
   )
@@ -48,7 +52,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
     <tr
       ref={ref}
       className={cn(
-        'border-b transition-colors hover:bg-slate-100/50 data-[state=selected]:bg-slate-100 dark:hover:bg-slate-800/50 dark:data-[state=selected]:bg-slate-800',
+        'transition-colors duration-150 hover:bg-slate-50/80 dark:hover:bg-slate-850/50 data-[state=selected]:bg-slate-100 dark:data-[state=selected]:bg-slate-800',
         className
       )}
       {...props}
@@ -62,7 +66,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<
     <th
       ref={ref}
       className={cn(
-        'h-10 px-4 text-left align-middle font-semibold text-slate-600 [&:has([role=checkbox])]:pr-0 dark:text-slate-400',
+        'h-10 px-4 text-left align-middle text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 [&:has([role=checkbox])]:pr-0',
         className
       )}
       {...props}
@@ -75,7 +79,7 @@ const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<
   ({ className, ...props }, ref) => (
     <td
       ref={ref}
-      className={cn('p-4 align-middle [&:has([role=checkbox])]:pr-0', className)}
+      className={cn('p-3.5 px-4 align-middle text-xs text-slate-700 dark:text-slate-300 [&:has([role=checkbox])]:pr-0', className)}
       {...props}
     />
   )

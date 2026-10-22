@@ -6,7 +6,9 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/lib/utils';
-import { History, Shield, Lock } from 'lucide-react';
+import { History, Shield, Lock, ShieldCheck } from 'lucide-react';
+
+export const dynamic = 'force-dynamic';
 
 export default async function AuditLogsPage() {
   await AuthService.requireRole(['super_admin', 'admin']);
@@ -15,28 +17,35 @@ export default async function AuditLogsPage() {
   return (
     <AppShell>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-            <History className="h-6 w-6 text-teal-600" />
-            <span>Immutable System Audit Trail</span>
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+        <div className="space-y-1">
+          <div className="flex items-center space-x-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2.5">
+              <History className="h-6 w-6 text-emerald-500" />
+              <span>Immutable System Audit Trail</span>
+            </h1>
+            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              Append-Only
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Append-only chronicle of all administrative modifications, financial postings, and provider actions
           </p>
         </div>
       </div>
 
-      <Card className="border border-slate-200 dark:border-slate-800">
-        <CardHeader className="pb-3 flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800">
-          <div>
-            <CardTitle className="text-base font-semibold text-slate-800 dark:text-slate-100">
+      <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+        <CardHeader className="pb-3 flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
+          <div className="space-y-0.5">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
               Audit Event Records
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
               Chronologically logged in PostgreSQL via Drizzle ORM. Tamper-evident record retention.
             </CardDescription>
           </div>
-          <span className="text-xs text-slate-500 font-medium">{logs.length} Logged Events</span>
+          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-mono font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            {logs.length} Logged Events
+          </span>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
@@ -59,22 +68,22 @@ export default async function AuditLogsPage() {
                 </TableRow>
               ) : (
                 logs.map((log) => (
-                  <TableRow key={log.id}>
+                  <TableRow key={log.id} className="group">
                     <TableCell className="font-mono text-xs text-slate-500">
                       {new Date(log.createdAt).toLocaleString('en-GB')}
                     </TableCell>
-                    <TableCell className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                    <TableCell className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                       {log.userEmail || 'System Process'}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="font-mono text-[10px] uppercase font-bold">
+                      <Badge variant="outline" className="font-mono text-[10px] uppercase font-bold tracking-wider">
                         {log.action}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-xs font-medium capitalize text-slate-600 dark:text-slate-400">
                       {log.entityType}
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-slate-500 truncate max-w-[120px]">
+                    <TableCell className="font-mono text-xs text-slate-400 truncate max-w-[120px]">
                       {log.entityId || '-'}
                     </TableCell>
                     <TableCell className="text-xs text-slate-500 font-mono max-w-xs truncate">

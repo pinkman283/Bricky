@@ -11,6 +11,8 @@ import { Package, Plus } from 'lucide-react';
 import { revalidatePath } from 'next/cache';
 import { Money } from '@/lib/accounting/decimal-math';
 
+export const dynamic = 'force-dynamic';
+
 async function createMaterialAction(formData: FormData) {
   'use server';
   const name = formData.get('name') as string;
@@ -38,11 +40,16 @@ export default async function MaterialsPage() {
   return (
     <AppShell>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Construction Materials Catalog
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+        <div className="space-y-1">
+          <div className="flex items-center space-x-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              Construction Materials Catalog
+            </h1>
+            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              {materialsList.length} Materials
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Standard unit costs, bill of quantities (BOQ) categories, and reorder thresholds
           </p>
         </div>
@@ -50,15 +57,18 @@ export default async function MaterialsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Materials Table (2 cols) */}
-        <Card className="lg:col-span-2 border border-slate-200 dark:border-slate-800">
-          <CardHeader className="pb-2 flex flex-row items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Package className="h-5 w-5 text-teal-600" />
-              <CardTitle className="text-base font-semibold text-slate-800 dark:text-slate-100">
-                Material Items Master
+        <Card className="lg:col-span-2 rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+          <CardHeader className="pb-3 flex flex-row items-center justify-between">
+            <div className="space-y-0.5">
+              <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
+                <Package className="h-4 w-4 text-emerald-500" />
+                <span>Materials Master Items</span>
               </CardTitle>
+              <p className="text-[11px] text-slate-500">Standard rates and units of measure</p>
             </div>
-            <span className="text-xs text-slate-500 font-medium">{materialsList.length} Items</span>
+            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-mono font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              BDT (৳)
+            </span>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
@@ -66,30 +76,32 @@ export default async function MaterialsPage() {
                 <TableRow>
                   <TableHead className="w-28">Item Code</TableHead>
                   <TableHead>Material Name</TableHead>
-                  <TableHead className="w-24">Category</TableHead>
+                  <TableHead className="w-28">Category</TableHead>
                   <TableHead className="w-20">Unit</TableHead>
-                  <TableHead className="text-right w-32">Standard Cost</TableHead>
-                  <TableHead className="text-right w-28">Reorder Level</TableHead>
+                  <TableHead className="text-right w-36">Standard Cost</TableHead>
+                  <TableHead className="text-right w-32">Reorder Level</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {materialsList.map((m) => (
-                  <TableRow key={m.id}>
-                    <TableCell className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
-                      {m.code}
+                  <TableRow key={m.id} className="group">
+                    <TableCell className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px]">
+                        {m.code}
+                      </span>
                     </TableCell>
-                    <TableCell className="text-xs font-medium text-slate-900 dark:text-slate-100">
+                    <TableCell className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                       {m.name}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-[10px] uppercase font-mono">
+                      <Badge variant="outline" className="text-[10px] uppercase font-mono tracking-wider">
                         {m.category}
                       </Badge>
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-slate-600 uppercase">
+                    <TableCell className="font-mono text-xs text-slate-600 dark:text-slate-400 uppercase font-semibold">
                       {m.unitOfMeasure}
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
+                    <TableCell className="text-right font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
                       {formatCurrency(m.standardCost)}
                     </TableCell>
                     <TableCell className="text-right font-mono text-xs text-slate-500">
@@ -103,19 +115,20 @@ export default async function MaterialsPage() {
         </Card>
 
         {/* Add Material Form (1 col) */}
-        <Card className="border border-slate-200 dark:border-slate-800">
+        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold text-slate-800 dark:text-slate-100">
-              Add Material Item
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
+              <Plus className="h-4 w-4 text-emerald-500" />
+              <span>Add Material Item</span>
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
               Registers item into catalog with unit of measure and standard rate
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form action={createMaterialAction} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <form action={createMaterialAction} className="space-y-3.5">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Material Name
                 </label>
                 <Input
@@ -127,8 +140,8 @@ export default async function MaterialsPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Item Code
                   </label>
                   <Input
@@ -138,13 +151,13 @@ export default async function MaterialsPage() {
                     className="text-xs font-mono uppercase"
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Category
                   </label>
                   <select
                     name="category"
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 shadow-sm focus:border-teal-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                    className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
                   >
                     <option value="cement">Cement</option>
                     <option value="steel">Steel</option>
@@ -161,13 +174,13 @@ export default async function MaterialsPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Unit of Measure
                   </label>
                   <select
                     name="unitOfMeasure"
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 shadow-sm focus:border-teal-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                    className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
                   >
                     <option value="bags">Bags</option>
                     <option value="tons">Tons</option>
@@ -179,8 +192,8 @@ export default async function MaterialsPage() {
                     <option value="meters">Meters</option>
                   </select>
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Standard Cost (৳)
                   </label>
                   <Input
@@ -194,8 +207,8 @@ export default async function MaterialsPage() {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Reorder Threshold Level
                 </label>
                 <Input
@@ -207,7 +220,10 @@ export default async function MaterialsPage() {
                 />
               </div>
 
-              <Button type="submit" className="w-full bg-teal-700 hover:bg-teal-800 text-xs py-2">
+              <Button
+                type="submit"
+                className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold shadow-md shadow-emerald-600/20 text-xs mt-2"
+              >
                 <Plus className="mr-1.5 h-4 w-4" />
                 <span>Add Material Item</span>
               </Button>

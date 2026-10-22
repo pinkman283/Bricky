@@ -15,7 +15,7 @@ export async function AppShell({ children }: AppShellProps) {
   const provider = DatabaseFactory.getProvider();
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-slate-50 dark:bg-slate-950 font-sans">
+    <div className="flex h-screen w-full overflow-hidden bg-[#f8fafc] dark:bg-[#090a0f] text-slate-900 dark:text-slate-100 selection:bg-emerald-500 selection:text-white">
       {/* Sidebar */}
       <Sidebar
         appName={branding.appName}
@@ -24,10 +24,14 @@ export async function AppShell({ children }: AppShellProps) {
       />
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden relative">
+        {/* Subtle Ambient Radial Light */}
+        <div className="absolute top-0 right-1/4 w-[500px] h-[250px] bg-gradient-to-b from-emerald-500/5 via-teal-500/3 to-transparent blur-3xl pointer-events-none" />
+
         <TopNav user={user} provider={provider} />
-        <main className="flex-1 overflow-y-auto p-6 md:p-8">
-          <div className="mx-auto max-w-7xl space-y-6">
+
+        <main className="flex-1 overflow-y-auto px-6 py-6 md:px-8 md:py-8">
+          <div className="mx-auto max-w-7xl space-y-6 animate-fade-in">
             {children}
           </div>
         </main>

@@ -12,6 +12,8 @@ import { formatCurrency, formatDate } from '@/lib/utils';
 import { BarChart3, Download, Printer } from 'lucide-react';
 import { Money } from '@/lib/accounting/decimal-math';
 
+export const dynamic = 'force-dynamic';
+
 export default async function ReportsPage() {
   const [projectsList, expensesList, suppliersList, contractorsList, trialBalance] = await Promise.all([
     ProjectRepository.findAll(),
@@ -36,46 +38,52 @@ export default async function ReportsPage() {
   return (
     <AppShell>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Executive Financial Statements & Reports
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Comprehensive audit-ready financial summaries reconciled with the general ledger
+        <div className="space-y-1">
+          <div className="flex items-center space-x-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              Executive Financial Reports
+            </h1>
+            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              Reconciled with GL
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Comprehensive audit-ready financial statements reconciled with the general ledger
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Expense Category Report */}
-        <Card className="border border-slate-200 dark:border-slate-800">
-          <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
-            <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
-              Disbursements by Cost Category
-            </CardTitle>
-            <CardDescription className="text-xs text-slate-500">
-              Aggregated direct expenditures charged to project
-            </CardDescription>
+        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+          <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800/80">
+            <div className="space-y-0.5">
+              <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
+                <BarChart3 className="h-4 w-4 text-emerald-500" />
+                <span>Disbursements by Cost Category</span>
+              </CardTitle>
+              <p className="text-[11px] text-slate-500">Aggregated direct expenditures charged to project</p>
+            </div>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Category</TableHead>
-                  <TableHead className="w-20 text-center">Vouchers</TableHead>
+                  <TableHead className="w-24 text-center">Vouchers</TableHead>
                   <TableHead className="text-right w-36">Total Incurred</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {Object.keys(categorySummary).length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={3} className="text-center text-slate-400 py-6">
+                    <TableCell colSpan={3} className="text-center text-slate-400 py-8">
                       No expense data available
                     </TableCell>
                   </TableRow>
                 ) : (
                   Object.entries(categorySummary).map(([cat, info]) => (
-                    <TableRow key={cat}>
+                    <TableRow key={cat} className="group">
                       <TableCell className="text-xs font-semibold capitalize text-slate-800 dark:text-slate-200">
                         {cat.replace('_', ' ')}
                       </TableCell>
@@ -94,51 +102,52 @@ export default async function ReportsPage() {
         </Card>
 
         {/* Accounts Payable Aging / Liabilities Report */}
-        <Card className="border border-slate-200 dark:border-slate-800">
-          <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
-            <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
-              Accounts Payable Liability Summary
-            </CardTitle>
-            <CardDescription className="text-xs text-slate-500">
-              Outstanding debt commitments to suppliers and trade contractors
-            </CardDescription>
+        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+          <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800/80">
+            <div className="space-y-0.5">
+              <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
+                <BarChart3 className="h-4 w-4 text-rose-500" />
+                <span>Accounts Payable Liability Summary</span>
+              </CardTitle>
+              <p className="text-[11px] text-slate-500">Outstanding commitments to suppliers and trade contractors</p>
+            </div>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Creditor</TableHead>
-                  <TableHead className="w-24">Type</TableHead>
+                  <TableHead className="w-28">Type</TableHead>
                   <TableHead className="text-right w-36">Outstanding Due</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {suppliersList.map((sup) => (
-                  <TableRow key={sup.id}>
-                    <TableCell className="text-xs font-medium text-slate-900 dark:text-slate-100">
+                  <TableRow key={sup.id} className="group">
+                    <TableCell className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                       {sup.name}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-[10px] uppercase font-mono">
+                      <Badge variant="outline" className="text-[10px] uppercase font-mono tracking-wider">
                         Supplier
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold text-red-600 dark:text-red-400">
+                    <TableCell className="text-right font-mono text-xs font-bold text-rose-600 dark:text-rose-400">
                       {formatCurrency(sup.outstandingBalance)}
                     </TableCell>
                   </TableRow>
                 ))}
                 {contractorsList.map((con) => (
-                  <TableRow key={con.id}>
-                    <TableCell className="text-xs font-medium text-slate-900 dark:text-slate-100">
+                  <TableRow key={con.id} className="group">
+                    <TableCell className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                       {con.name}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary" className="text-[10px] uppercase font-mono">
+                      <Badge variant="secondary" className="text-[10px] uppercase font-mono tracking-wider">
                         Contractor
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold text-red-600 dark:text-red-400">
+                    <TableCell className="text-right font-mono text-xs font-bold text-rose-600 dark:text-rose-400">
                       {formatCurrency(con.outstandingBalance)}
                     </TableCell>
                   </TableRow>

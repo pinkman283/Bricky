@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sliders, Check, Info } from 'lucide-react';
 
+export const dynamic = 'force-dynamic';
+
 export default async function SystemSettingsPage() {
   await AuthService.requireRole(['super_admin', 'admin']);
 
@@ -21,21 +23,26 @@ export default async function SystemSettingsPage() {
   return (
     <AppShell>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-            <Sliders className="h-6 w-6 text-teal-600" />
-            <span>General Application Configuration</span>
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+        <div className="space-y-1">
+          <div className="flex items-center space-x-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2.5">
+              <Sliders className="h-6 w-6 text-emerald-500" />
+              <span>Application Settings</span>
+            </h1>
+            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              Locales & Accounting
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Regional locales, reporting currency, numbering sequences, and accounting defaults
           </p>
         </div>
       </div>
 
       <div className="max-w-3xl space-y-6">
-        <Card className="border border-slate-200 dark:border-slate-800">
-          <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
-            <CardTitle className="text-base font-semibold text-slate-800 dark:text-slate-100">
+        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+          <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800/80">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
               Regional & Financial Parameters
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
@@ -45,8 +52,8 @@ export default async function SystemSettingsPage() {
           <CardContent className="pt-5">
             <form action={updateSettingsAction} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Default Currency Code
                   </label>
                   <Input
@@ -56,8 +63,8 @@ export default async function SystemSettingsPage() {
                     className="text-xs font-mono uppercase"
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Currency Symbol
                   </label>
                   <Input
@@ -70,14 +77,14 @@ export default async function SystemSettingsPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Timezone
                   </label>
                   <select
                     name="timezone"
                     defaultValue={timezone || 'Asia/Dhaka'}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 shadow-sm focus:border-teal-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                    className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
                   >
                     <option value="Asia/Dhaka">Asia/Dhaka (GMT+6)</option>
                     <option value="UTC">UTC (Universal Time)</option>
@@ -86,14 +93,14 @@ export default async function SystemSettingsPage() {
                     <option value="America/New_York">America/New_York (EST)</option>
                   </select>
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Display Date Format
                   </label>
                   <select
                     name="date_format"
                     defaultValue={dateFormat || 'DD/MM/YYYY'}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 shadow-sm focus:border-teal-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                    className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
                   >
                     <option value="DD/MM/YYYY">DD/MM/YYYY (22/10/2026)</option>
                     <option value="YYYY-MM-DD">YYYY-MM-DD (2026-10-22)</option>
@@ -103,15 +110,18 @@ export default async function SystemSettingsPage() {
               </div>
 
               {/* Accounting Policy Notice */}
-              <div className="rounded-md border border-sky-200 bg-sky-50/70 p-3 text-xs text-sky-900 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-200 flex items-start space-x-2">
-                <Info className="h-4 w-4 shrink-0 mt-0.5 text-sky-600 dark:text-sky-400" />
-                <p>
-                  <strong>Accounting Standard Requirement:</strong> Modifying the display currency setting adjusts formatting and labels only. Existing transaction numbers in the general ledger remain unchanged to preserve historical accounting fidelity.
+              <div className="rounded-xl border border-sky-500/20 bg-sky-50/60 p-3 text-xs text-sky-900 dark:border-sky-500/20 dark:bg-sky-950/20 dark:text-sky-200 flex items-start space-x-2.5">
+                <Info className="h-4 w-4 shrink-0 mt-0.5 text-sky-500" />
+                <p className="text-[11px] leading-relaxed">
+                  <strong>Accounting Standard Invariant:</strong> Modifying the display currency setting adjusts formatting and presentation labels only. Existing transaction numbers in the general ledger remain unchanged to preserve historical accounting fidelity.
                 </p>
               </div>
 
               <div className="pt-2 flex justify-end">
-                <Button type="submit" className="bg-teal-700 hover:bg-teal-800 text-xs px-5">
+                <Button
+                  type="submit"
+                  className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold shadow-md shadow-emerald-600/20 text-xs px-6 h-10"
+                >
                   <Check className="mr-1.5 h-4 w-4" />
                   <span>Update System Configuration</span>
                 </Button>

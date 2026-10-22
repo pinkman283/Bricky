@@ -23,8 +23,11 @@ import {
   History,
   Lock,
   ArrowRight,
+  Cpu,
 } from 'lucide-react';
 import Link from 'next/link';
+
+export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboardPage() {
   await AuthService.requireRole(['super_admin', 'admin']);
@@ -43,13 +46,18 @@ export default async function AdminDashboardPage() {
   return (
     <AppShell>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-            <Shield className="h-6 w-6 text-teal-600" />
-            <span>Enterprise Administration & Systems Hub</span>
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Real-time infrastructure health, security boundaries, and application configuration
+        <div className="space-y-1">
+          <div className="flex items-center space-x-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2.5">
+              <Shield className="h-6 w-6 text-emerald-500" />
+              <span>Enterprise Administration</span>
+            </h1>
+            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              Governance & Health
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Real-time infrastructure health, security boundaries, and enterprise application configuration
           </p>
         </div>
       </div>
@@ -57,135 +65,139 @@ export default async function AdminDashboardPage() {
       {/* Infrastructure Diagnostic Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Database Status Card */}
-        <Card className="border border-slate-200 dark:border-slate-800">
-          <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between">
-            <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-500">
+        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 hover:-translate-y-0.5 transition-all duration-200">
+          <div className="flex items-center justify-between pb-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Database Provider
-            </CardTitle>
-            <Database className="h-4 w-4 text-teal-600" />
-          </CardHeader>
-          <CardContent className="p-4 pt-1 space-y-1">
+            </span>
+            <Database className="h-4 w-4 text-emerald-500" />
+          </div>
+          <div className="space-y-1 pt-1">
             <div className="flex items-center space-x-2">
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  dbHealth.status === 'healthy' ? 'bg-emerald-500' : 'bg-rose-500'
-                }`}
-              />
-              <span className="text-base font-bold text-slate-900 dark:text-slate-100 capitalize">
+              <span className="relative flex h-2 w-2">
+                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${dbHealth.status === 'healthy' ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${dbHealth.status === 'healthy' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+              </span>
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100 capitalize">
                 {dbHealth.provider} PostgreSQL
               </span>
             </div>
-            <p className="text-xs text-slate-500 truncate font-mono">
+            <p className="text-[11px] text-slate-500 truncate font-mono">
               Latency: {dbHealth.latencyMs}ms | {dbHealth.version?.slice(0, 25)}
             </p>
             <Link
               href="/admin/database"
-              className="inline-flex items-center text-xs text-teal-600 hover:underline pt-2 font-medium"
+              className="inline-flex items-center text-xs font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 pt-2 group"
             >
-              Configure Connection →
+              <span>Manage Connection</span>
+              <ArrowRight className="ml-1 h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
             </Link>
-          </CardContent>
+          </div>
         </Card>
 
         {/* Storage Health Card */}
-        <Card className="border border-slate-200 dark:border-slate-800">
-          <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between">
-            <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-500">
+        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 hover:-translate-y-0.5 transition-all duration-200">
+          <div className="flex items-center justify-between pb-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Document Storage
-            </CardTitle>
-            <HardDrive className="h-4 w-4 text-teal-600" />
-          </CardHeader>
-          <CardContent className="p-4 pt-1 space-y-1">
+            </span>
+            <HardDrive className="h-4 w-4 text-teal-500" />
+          </div>
+          <div className="space-y-1 pt-1">
             <div className="flex items-center space-x-2">
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  storageHealth.status === 'healthy' ? 'bg-emerald-500' : 'bg-amber-500'
-                }`}
-              />
-              <span className="text-base font-bold text-slate-900 dark:text-slate-100 capitalize">
+              <span className="relative flex h-2 w-2">
+                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${storageHealth.status === 'healthy' ? 'bg-teal-400' : 'bg-amber-400'}`} />
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${storageHealth.status === 'healthy' ? 'bg-teal-500' : 'bg-amber-500'}`} />
+              </span>
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100 capitalize">
                 {storageHealth.mode} Adapter
               </span>
             </div>
-            <p className="text-xs text-slate-500 truncate font-mono">
+            <p className="text-[11px] text-slate-500 truncate font-mono">
               {storageHealth.status.toUpperCase()}: {storageHealth.details?.slice(0, 30)}
             </p>
             <Link
               href="/admin/storage"
-              className="inline-flex items-center text-xs text-teal-600 hover:underline pt-2 font-medium"
+              className="inline-flex items-center text-xs font-semibold text-teal-600 hover:text-teal-700 dark:text-teal-400 pt-2 group"
             >
-              Storage Settings →
+              <span>Storage Configuration</span>
+              <ArrowRight className="ml-1 h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
             </Link>
-          </CardContent>
+          </div>
         </Card>
 
         {/* Registered Users */}
-        <Card className="border border-slate-200 dark:border-slate-800">
-          <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between">
-            <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              User Accounts
-            </CardTitle>
-            <Users className="h-4 w-4 text-teal-600" />
-          </CardHeader>
-          <CardContent className="p-4 pt-1 space-y-1">
-            <span className="text-2xl font-bold font-mono text-slate-900 dark:text-slate-100">
-              {usersList.length}
+        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 hover:-translate-y-0.5 transition-all duration-200">
+          <div className="flex items-center justify-between pb-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              User Identities
             </span>
-            <p className="text-xs text-slate-500">RBAC Protected Identities</p>
+            <Users className="h-4 w-4 text-indigo-500" />
+          </div>
+          <div className="space-y-1 pt-1">
+            <span className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">
+              {usersList.length} Accounts
+            </span>
+            <p className="text-[11px] text-slate-500">RBAC Protected Identities</p>
             <Link
               href="/admin/users"
-              className="inline-flex items-center text-xs text-teal-600 hover:underline pt-2 font-medium"
+              className="inline-flex items-center text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 pt-2 group"
             >
-              Manage Roles →
+              <span>Manage Roles</span>
+              <ArrowRight className="ml-1 h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
             </Link>
-          </CardContent>
+          </div>
         </Card>
 
         {/* Application Brand */}
-        <Card className="border border-slate-200 dark:border-slate-800">
-          <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between">
-            <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Branding
-            </CardTitle>
-            <Activity className="h-4 w-4 text-teal-600" />
-          </CardHeader>
-          <CardContent className="p-4 pt-1 space-y-1">
+        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 hover:-translate-y-0.5 transition-all duration-200">
+          <div className="flex items-center justify-between pb-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Brand Identity
+            </span>
+            <Activity className="h-4 w-4 text-emerald-500" />
+          </div>
+          <div className="space-y-1 pt-1">
             <span className="text-base font-bold text-slate-900 dark:text-slate-100">
               {branding.appName}
             </span>
-            <p className="text-xs text-slate-500 truncate">
-              Color: <span className="font-mono text-teal-700">{branding.primaryColor}</span>
+            <p className="text-[11px] text-slate-500 truncate">
+              Primary: <span className="font-mono text-emerald-600 dark:text-emerald-400">{branding.primaryColor}</span>
             </p>
             <Link
               href="/admin/branding"
-              className="inline-flex items-center text-xs text-teal-600 hover:underline pt-2 font-medium"
+              className="inline-flex items-center text-xs font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 pt-2 group"
             >
-              Customize Theme →
+              <span>Customize Branding</span>
+              <ArrowRight className="ml-1 h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
             </Link>
-          </CardContent>
+          </div>
         </Card>
       </div>
 
       {/* Recent System Audit Events */}
-      <Card className="border border-slate-200 dark:border-slate-800">
+      <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
         <CardHeader className="pb-3 flex flex-row items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <History className="h-5 w-5 text-teal-600" />
-            <CardTitle className="text-base font-semibold text-slate-800 dark:text-slate-100">
-              Recent System & Administrative Audit Events
+          <div className="space-y-0.5">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
+              <History className="h-4 w-4 text-emerald-500" />
+              <span>Administrative & Security Audit Trail</span>
             </CardTitle>
+            <p className="text-[11px] text-slate-500">Immutable record of system configuration and user activity</p>
           </div>
           <Link
             href="/admin/audit-logs"
-            className="text-xs text-teal-600 hover:underline font-medium"
+            className="inline-flex items-center text-xs font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 group"
           >
-            All Audit Records →
+            <span>All Audit Records</span>
+            <ArrowRight className="ml-1 h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-40">Timestamp</TableHead>
+                <TableHead className="w-44">Timestamp</TableHead>
                 <TableHead className="w-48">Actor Email</TableHead>
                 <TableHead className="w-36">Action</TableHead>
                 <TableHead className="w-32">Entity Type</TableHead>
@@ -195,28 +207,28 @@ export default async function AdminDashboardPage() {
             <TableBody>
               {auditLogsList.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center text-slate-400 py-6">
+                  <TableCell colSpan={5} className="text-center text-slate-400 py-8">
                     No recent audit logs recorded.
                   </TableCell>
                 </TableRow>
               ) : (
                 auditLogsList.map((log) => (
-                  <TableRow key={log.id}>
+                  <TableRow key={log.id} className="group">
                     <TableCell className="font-mono text-xs text-slate-500">
                       {new Date(log.createdAt).toLocaleString('en-GB')}
                     </TableCell>
-                    <TableCell className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                    <TableCell className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                       {log.userEmail || 'System / Anonymous'}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="font-mono text-[10px] uppercase">
+                      <Badge variant="outline" className="font-mono text-[10px] uppercase tracking-wider">
                         {log.action}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-xs capitalize text-slate-600 dark:text-slate-400">
                       {log.entityType}
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-slate-500">
+                    <TableCell className="font-mono text-xs text-slate-400">
                       {log.entityId || '-'}
                     </TableCell>
                   </TableRow>
