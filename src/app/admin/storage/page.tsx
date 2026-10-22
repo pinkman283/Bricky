@@ -1,0 +1,91 @@
+import React from 'react';
+import { AppShell } from '@/components/layout/app-shell';
+import { AuthService } from '@/lib/auth/auth-service';
+import { StorageService } from '@/lib/storage';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { HardDrive, CheckCircle2, ShieldCheck, Folder, Cloud } from 'lucide-react';
+
+export default async function StorageSettingsPage() {
+  await AuthService.requireRole(['super_admin', 'admin']);
+  const health = await StorageService.getHealth();
+
+  return (
+    <AppShell>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2">
+            <HardDrive className="h-6 w-6 text-teal-600" />
+            <span>Document & Storage Architecture</span>
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Secure storage adapters for construction invoices, receipts, and structural attachments
+          </p>
+        </div>
+      </div>
+
+      <div className="max-w-3xl space-y-6">
+        {/* Storage Health Status */}
+        <Card className="border border-slate-200 dark:border-slate-800">
+          <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                {health.mode === 'supabase' ? (
+                  <Cloud className="h-5 w-5 text-teal-600" />
+                ) : (
+                  <Folder className="h-5 w-5 text-teal-600" />
+                )}
+                <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100 capitalize">
+                  Active Storage Engine: {health.mode}
+                </CardTitle>
+              </div>
+              <Badge
+                variant={health.status === 'healthy' ? 'success' : 'warning'}
+                className="text-xs uppercase font-mono"
+              >
+                {health.status}
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-4 space-y-3 text-xs text-slate-600 dark:text-slate-300">
+            <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
+              <span className="font-semibold text-slate-500">Target Container:</span>
+              <span className="font-mono text-slate-800 dark:text-slate-200">{health.bucketOrDir}</span>
+            </div>
+            <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
+              <span className="font-semibold text-slate-500">Adapter Diagnostics:</span>
+              <span className="text-slate-800 dark:text-slate-200">{health.details || 'Normal operation'}</span>
+            </div>
+            <div className="flex justify-between py-1.5">
+              <span className="font-semibold text-slate-500">Access Control:</span>
+              <span className="text-slate-800 dark:text-slate-200">
+                Private Authenticated Streaming via <code className="text-teal-600 font-mono">/api/storage</code>
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Security Architecture Guidelines */}
+        <Card className="border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+          <div className="flex items-center space-x-2 text-sm font-bold text-slate-800 dark:text-slate-200">
+            <ShieldCheck className="h-5 w-5 text-teal-600" />
+            <span>Document Security & Privacy Policies</span>
+          </div>
+          <ul className="text-xs text-slate-500 space-y-2 list-disc list-inside">
+            <li>
+              <strong>Private Financial Documents:</strong> Invoices, vouchers, and bills are never served over predictable public URLs.
+            </li>
+            <li>
+              <strong>Directory Traversal Shield:</strong> Local file requests strictly reject path alterations (<code className="font-mono">../</code>).
+            </li>
+            <li>
+              <strong>MIME Sanitization:</strong> Only PDF documents and validated images (JPEG, PNG, WebP) are accepted for financial attachments.
+            </li>
+          </ul>
+        </Card>
+      </div>
+    </AppShell>
+  );
+}
