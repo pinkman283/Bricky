@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrandingRepository } from '@/lib/db/repositories/branding-repository';
 import { LoginForm } from '@/components/auth/login-form';
-import { Building2, ShieldCheck, Lock } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,7 +53,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 Sign in to {branding.appName}
               </h1>
               <p className="text-xs text-slate-400 mt-1 font-normal tracking-tight">
-                Construction Financial Management & Double-Entry Ledger
+                Welcome back! Please enter your details.
               </p>
             </div>
           </div>
@@ -62,18 +62,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <LoginForm initialError={initialError} />
         </div>
 
-        {/* Minimalist Sub-Footer */}
-        <div className="mt-6 text-center space-y-1.5 text-slate-500 text-xs">
-          <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500/70" />
-            <span>Strict Double-Entry Ledger Invariant</span>
-            <span className="text-slate-700">•</span>
-            <span>Multi-Provider DB</span>
-          </div>
-          <p className="text-[10px] text-slate-600 font-mono">
-            © {new Date().getFullYear()} {branding.appName}. Production Release.
-          </p>
-        </div>
+        {/* Minimal Sub-Footer */}
+        <p className="mt-6 text-center text-xs text-slate-500">
+          © {new Date().getFullYear()} {branding.appName}
+        </p>
       </div>
     </div>
   );

@@ -17,16 +17,11 @@ export default async function TrialBalancePage() {
     <AppShell>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
-          <div className="flex items-center space-x-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Authoritative Trial Balance
-            </h1>
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              General Ledger Invariant
-            </span>
-          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            Trial Balance
+          </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Deterministic proof of double-entry ledger equilibrium across all accounts
+            Summary of all account debit and credit balances.
           </p>
         </div>
       </div>
@@ -61,8 +56,8 @@ export default async function TrialBalancePage() {
                 }`}
               >
                 {trialBalance.isBalanced
-                  ? 'Double-Entry Invariant Satisfied: General Ledger is in Perfect Balance'
-                  : 'Ledger Out of Balance Error! Action Required'}
+                  ? 'All accounts are balanced'
+                  : 'Account balances do not match. Review recent entries.'}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                 Total Debits: <span className="font-semibold text-slate-900 dark:text-slate-200">{formatCurrency(trialBalance.totalDebit)}</span> | Total Credits:{' '}
@@ -86,9 +81,9 @@ export default async function TrialBalancePage() {
           <div className="space-y-0.5">
             <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
               <FileCheck2 className="h-4 w-4 text-emerald-500" />
-              <span>Account Balances Schedule</span>
+              <span>Account Balances</span>
             </CardTitle>
-            <p className="text-[11px] text-slate-500">Live reconciliation as of {new Date().toLocaleDateString('en-GB')}</p>
+            <p className="text-[11px] text-slate-500">Balances as of {new Date().toLocaleDateString('en-GB')}</p>
           </div>
           <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-mono font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
             BDT (৳)
@@ -101,8 +96,8 @@ export default async function TrialBalancePage() {
                 <TableHead className="w-28">Code</TableHead>
                 <TableHead>Account Name</TableHead>
                 <TableHead className="w-28">Type</TableHead>
-                <TableHead className="text-right w-36">Debit (Dr)</TableHead>
-                <TableHead className="text-right w-36">Credit (Cr)</TableHead>
+                <TableHead className="text-right w-36">Debit (৳)</TableHead>
+                <TableHead className="text-right w-36">Credit (৳)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

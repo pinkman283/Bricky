@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { DatabaseFactory } from '../db/factory';
 import {
   chartOfAccounts,
@@ -221,6 +221,28 @@ export class AccountingService {
 
       return reversalEntry;
     });
+  }
+
+  /**
+   * Reverse a journal entry by its source reference (e.g. purchase_invoice, payment, expense)
+   */
+  public static async reverseJournalEntryByReference(
+    referenceType: string,
+    referenceId: string,
+    reversalReason: string,
+    userId?: string
+  ) {
+    const db = this.getDb();
+    const [entry] = await db
+      .select()
+      .from(journalEntries)
+      .where(and(eq(journalEntries.referenceType, referenceType), eq(journalEntries.referenceId, referenceId)))
+      .limit(1);
+
+    if (entry && entry.status === 'posted') {
+      return await this.reverseJournalEntry(entry.id, reversalReason, userId);
+    }
+    return null;
   }
 
   /**

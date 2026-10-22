@@ -7,6 +7,7 @@ import { ContractorRepository } from '@/lib/db/repositories/contractor-repositor
 import { PurchaseRepository } from '@/lib/db/repositories/purchase-repository';
 import { PaymentRepository } from '@/lib/db/repositories/payment-repository';
 import { AccountingRepository } from '@/lib/db/repositories/accounting-repository';
+import { getActiveProject } from '@/lib/project/active-project';
 import { StatCard } from '@/components/ui/stat-card';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
@@ -33,9 +34,9 @@ import {
 import Link from 'next/link';
 
 export default async function DashboardPage() {
-  const [projectsList, expensesList, suppliersList, contractorsList, purchaseOrdersList, recentPayments, journalEntriesList] =
+  const [projectData, expensesList, suppliersList, contractorsList, purchaseOrdersList, recentPayments, journalEntriesList] =
     await Promise.all([
-      ProjectRepository.findAll(),
+      getActiveProject(),
       ExpenseRepository.findAll(),
       SupplierRepository.findAll(),
       ContractorRepository.findAll(),
@@ -44,7 +45,7 @@ export default async function DashboardPage() {
       AccountingRepository.findJournalEntries(8),
     ]);
 
-  const activeProject = projectsList[0];
+  const activeProject = projectData.activeProject;
   const phases = activeProject ? await ProjectRepository.findPhases(activeProject.id) : [];
 
   // Exact Financial Metric Calculations
@@ -101,19 +102,14 @@ export default async function DashboardPage() {
 
   return (
     <AppShell>
-      {/* Modern Page Header with Gradient Actions */}
+      {/* Modern Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
-          <div className="flex items-center space-x-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Financial Intelligence Hub
-            </h1>
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              Live Ledger
-            </span>
-          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            Dashboard
+          </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Authoritative general ledger, budget variance, and liquidity across all 12 residential construction phases
+            Overview of budget, expenses, and payments.
           </p>
         </div>
 
@@ -130,54 +126,57 @@ export default async function DashboardPage() {
             className="inline-flex items-center justify-center rounded-xl border border-slate-200/90 bg-white/90 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-200 active:scale-[0.98] transition-all duration-200"
           >
             <BookOpen className="mr-1.5 h-3.5 w-3.5 text-slate-400" />
-            General Ledger
+            Accounting
           </Link>
         </div>
       </div>
 
-      {/* 6 Luxury KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      {/* 6 Financial KPI Cards Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4">
+        {/* Row 1: Budget Health */}
         <StatCard
           title="Total Budget"
           value={formatCurrency(totalBudget.toFixed(2))}
-          subtitle="Sanctioned Project Cap"
+          subtitle="Allocated budget"
           icon={Building}
           variant="default"
         />
         <StatCard
           title="Costs Incurred"
           value={formatCurrency(costsIncurred.toFixed(2))}
-          subtitle="Billed & Certified"
+          subtitle="Total spent to date"
           icon={TrendingDown}
           variant="warning"
         />
         <StatCard
+          title="Remaining Budget"
+          value={formatCurrency(remainingBudget.toFixed(2))}
+          subtitle="Available balance"
+          icon={CheckCircle2}
+          variant={remainingBudget.isNegative() ? 'destructive' : 'success'}
+        />
+
+        {/* Row 2: Liquidity & Liabilities */}
+        <StatCard
           title="Cash Paid"
           value={formatCurrency(totalCashPaid.toFixed(2))}
-          subtitle="Disbursed Funds"
+          subtitle="Paid to date"
           icon={Wallet}
           variant="info"
         />
         <StatCard
           title="Payables"
           value={formatCurrency(totalLiabilities.toFixed(2))}
-          subtitle="Outstanding AP"
+          subtitle="Unpaid bills"
           icon={AlertCircle}
           variant="destructive"
         />
         <StatCard
           title="Commitments"
           value={formatCurrency(openCommitments.toFixed(2))}
-          subtitle="Open Purchase Orders"
+          subtitle="Pending orders"
           icon={Clock}
-          variant="default"
-        />
-        <StatCard
-          title="Remaining Budget"
-          value={formatCurrency(remainingBudget.toFixed(2))}
-          subtitle="Uncommitted Balance"
-          icon={CheckCircle2}
-          variant={remainingBudget.isNegative() ? 'destructive' : 'success'}
+          variant="purple"
         />
       </div>
 
@@ -192,9 +191,9 @@ export default async function DashboardPage() {
             <div className="space-y-0.5">
               <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
                 <FileCheck className="h-4 w-4 text-emerald-500" />
-                <span>Recent General Ledger Postings</span>
+                <span>Recent Transactions</span>
               </CardTitle>
-              <p className="text-[11px] text-slate-500">Double-entry verified journal vouchers</p>
+              <p className="text-[11px] text-slate-500">Latest recorded accounting transactions</p>
             </div>
             <Link
               href="/accounting/journals"
@@ -268,9 +267,9 @@ export default async function DashboardPage() {
             <div className="space-y-0.5">
               <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
                 <AlertCircle className="h-4 w-4 text-rose-500" />
-                <span>Outstanding Payables</span>
+                <span>Unpaid Bills</span>
               </CardTitle>
-              <p className="text-[11px] text-slate-500">Pending liabilities by vendor</p>
+              <p className="text-[11px] text-slate-500">Amounts owed to suppliers & contractors</p>
             </div>
             <Link
               href="/suppliers"
@@ -284,8 +283,7 @@ export default async function DashboardPage() {
             {/* Suppliers Section */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <span>Material Suppliers</span>
-                <span className="text-[10px] font-medium text-slate-500 font-mono">AP</span>
+                <span>Suppliers</span>
               </div>
               {suppliersList.slice(0, 3).map((sup) => (
                 <div
@@ -310,8 +308,7 @@ export default async function DashboardPage() {
             {/* Contractors Section */}
             <div className="space-y-2.5 pt-2">
               <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <span>Trade Contractors</span>
-                <span className="text-[10px] font-medium text-slate-500 font-mono">CERTIFIED</span>
+                <span>Contractors</span>
               </div>
               {contractorsList.slice(0, 2).map((con) => (
                 <div

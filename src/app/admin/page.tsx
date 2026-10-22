@@ -50,14 +50,14 @@ export default async function AdminDashboardPage() {
           <div className="flex items-center space-x-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2.5">
               <Shield className="h-6 w-6 text-emerald-500" />
-              <span>Enterprise Administration</span>
+              <span>System Status</span>
             </h1>
             <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              Governance & Health
+              System Active
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Real-time infrastructure health, security boundaries, and enterprise application configuration
+            Overview of system health, database, and configuration.
           </p>
         </div>
       </div>
@@ -99,7 +99,7 @@ export default async function AdminDashboardPage() {
         <Card className="rounded-2xl border border-slate-200/70 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 hover:-translate-y-0.5 transition-all duration-200">
           <div className="flex items-center justify-between pb-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Document Storage
+              Storage
             </span>
             <HardDrive className="h-4 w-4 text-teal-500" />
           </div>
@@ -110,17 +110,17 @@ export default async function AdminDashboardPage() {
                 <span className={`relative inline-flex rounded-full h-2 w-2 ${storageHealth.status === 'healthy' ? 'bg-teal-500' : 'bg-amber-500'}`} />
               </span>
               <span className="text-sm font-bold text-slate-900 dark:text-slate-100 capitalize">
-                {storageHealth.mode} Adapter
+                {storageHealth.mode}
               </span>
             </div>
             <p className="text-[11px] text-slate-500 truncate font-mono">
-              {storageHealth.status.toUpperCase()}: {storageHealth.details?.slice(0, 30)}
+              Status: {storageHealth.status}
             </p>
             <Link
               href="/admin/storage"
               className="inline-flex items-center text-xs font-semibold text-teal-600 hover:text-teal-700 dark:text-teal-400 pt-2 group"
             >
-              <span>Storage Configuration</span>
+              <span>Manage Storage</span>
               <ArrowRight className="ml-1 h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
@@ -130,7 +130,7 @@ export default async function AdminDashboardPage() {
         <Card className="rounded-2xl border border-slate-200/70 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 hover:-translate-y-0.5 transition-all duration-200">
           <div className="flex items-center justify-between pb-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              User Identities
+              Users
             </span>
             <Users className="h-4 w-4 text-indigo-500" />
           </div>
@@ -138,7 +138,7 @@ export default async function AdminDashboardPage() {
             <span className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">
               {usersList.length} Accounts
             </span>
-            <p className="text-[11px] text-slate-500">RBAC Protected Identities</p>
+            <p className="text-[11px] text-slate-500">Registered users</p>
             <Link
               href="/admin/users"
               className="inline-flex items-center text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 pt-2 group"
@@ -153,7 +153,7 @@ export default async function AdminDashboardPage() {
         <Card className="rounded-2xl border border-slate-200/70 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 hover:-translate-y-0.5 transition-all duration-200">
           <div className="flex items-center justify-between pb-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Brand Identity
+              Branding
             </span>
             <Activity className="h-4 w-4 text-emerald-500" />
           </div>
@@ -181,15 +181,15 @@ export default async function AdminDashboardPage() {
           <div className="space-y-0.5">
             <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
               <History className="h-4 w-4 text-emerald-500" />
-              <span>Administrative & Security Audit Trail</span>
+              <span>Recent Activity</span>
             </CardTitle>
-            <p className="text-[11px] text-slate-500">Immutable record of system configuration and user activity</p>
+            <p className="text-[11px] text-slate-500">Log of recent system and user actions</p>
           </div>
           <Link
             href="/admin/audit-logs"
             className="inline-flex items-center text-xs font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 group"
           >
-            <span>All Audit Records</span>
+            <span>View All</span>
             <ArrowRight className="ml-1 h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </CardHeader>

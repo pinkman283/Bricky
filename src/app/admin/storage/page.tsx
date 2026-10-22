@@ -21,14 +21,14 @@ export default async function StorageSettingsPage() {
           <div className="flex items-center space-x-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2.5">
               <HardDrive className="h-6 w-6 text-emerald-500" />
-              <span>Document Storage Architecture</span>
+              <span>Storage Settings</span>
             </h1>
             <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              Private Access
+              Secure Storage
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Secure storage adapters for construction invoices, receipts, and structural attachments
+            Manage document and file storage settings.
           </p>
         </div>
       </div>
@@ -45,7 +45,7 @@ export default async function StorageSettingsPage() {
                   <Folder className="h-4 w-4 text-emerald-500" />
                 )}
                 <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 capitalize">
-                  Active Storage Engine: {health.mode}
+                  Storage Provider: {health.mode}
                 </CardTitle>
               </div>
               <Badge
@@ -79,17 +79,17 @@ export default async function StorageSettingsPage() {
         <div className="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 space-y-3">
           <div className="flex items-center space-x-2 text-xs font-bold text-slate-900 dark:text-slate-100">
             <ShieldCheck className="h-4 w-4 text-emerald-500" />
-            <span>Document Security & Privacy Policies</span>
+            <span>Storage Security</span>
           </div>
           <ul className="text-xs text-slate-500 space-y-2 list-disc list-inside">
             <li>
-              <strong>Private Financial Documents:</strong> Invoices, vouchers, and bills are never served over predictable public URLs.
+              <strong>Private Documents:</strong> Invoices and receipts are kept private and secure.
             </li>
             <li>
-              <strong>Directory Traversal Shield:</strong> Local file requests strictly reject path alterations (<code className="font-mono">../</code>).
+              <strong>Safe File Access:</strong> File requests strictly validate file paths.
             </li>
             <li>
-              <strong>MIME Sanitization:</strong> Only PDF documents and validated images (JPEG, PNG, WebP) are accepted for financial attachments.
+              <strong>Supported Formats:</strong> PDF documents and image files (JPEG, PNG, WebP) are supported.
             </li>
           </ul>
         </div>

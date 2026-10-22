@@ -38,6 +38,25 @@ export class InventoryRepository {
     return mat;
   }
 
+  static async deleteMaterial(id: string): Promise<{ success: boolean; error?: string }> {
+    const db = this.getDb();
+    try {
+      const res = await db.delete(materials).where(eq(materials.id, id)).returning();
+      if (res.length === 0) {
+        return { success: false, error: 'Material not found.' };
+      }
+      return { success: true };
+    } catch (err: any) {
+      if (err?.code === '23503') {
+        return {
+          success: false,
+          error: 'Cannot delete this material because it is linked to purchase orders or inventory records.',
+        };
+      }
+      return { success: false, error: err?.message || 'Failed to delete material.' };
+    }
+  }
+
   static async findStockByProject(projectId: string) {
     const db = this.getDb();
     return db

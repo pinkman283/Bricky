@@ -62,4 +62,42 @@ export class ExpenseRepository {
 
     return result || null;
   }
+
+  static async generateNextCode(): Promise<string> {
+    const db = this.getDb();
+    const year = new Date().getFullYear();
+    const all = await db.select({ num: expenses.expenseNumber }).from(expenses);
+    const existing = new Set((all as { num: string }[]).map((e) => e.num?.trim().toUpperCase()));
+
+    let max = 0;
+    for (const e of all as { num: string }[]) {
+      const match = e.num?.trim().match(/EXP-\d+-(\d+)/i);
+      if (match) {
+        const n = parseInt(match[1], 10);
+        if (n > max) max = n;
+      }
+    }
+
+    let next = max + 1;
+    let candidate = `EXP-${year}-${String(next).padStart(3, '0')}`;
+    while (existing.has(candidate)) {
+      next++;
+      candidate = `EXP-${year}-${String(next).padStart(3, '0')}`;
+    }
+    return candidate;
+  }
+
+  static async delete(id: string): Promise<{ success: boolean; error?: string }> {
+    const db = this.getDb();
+    try {
+      const res = await db.delete(expenses).where(eq(expenses.id, id)).returning();
+      if (res.length === 0) {
+        return { success: false, error: 'Expense not found.' };
+      }
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Failed to delete expense.' };
+    }
+  }
 }
+

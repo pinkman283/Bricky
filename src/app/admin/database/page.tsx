@@ -44,14 +44,14 @@ export default async function DatabaseSettingsPage() {
           <div className="flex items-center space-x-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2.5">
               <Database className="h-6 w-6 text-emerald-500" />
-              <span>Database Provider Controls</span>
+              <span>Database Settings</span>
             </h1>
             <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              Drizzle Multi-Provider
+              PostgreSQL
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Unified Drizzle ORM PostgreSQL connection factory, diagnostics, and multi-provider controls
+            Manage database connection and health status.
           </p>
         </div>
       </div>

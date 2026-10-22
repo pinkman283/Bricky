@@ -14,8 +14,8 @@ export function formatCurrency(
   symbol: string = '৳'
 ): string {
   const num = typeof amount === 'string' ? parseFloat(amount) : amount;
-  if (isNaN(num)) return `${symbol} 0.00`;
-  return `${symbol} ${num.toLocaleString('en-US', {
+  if (isNaN(num)) return `${symbol}\u00A00.00`;
+  return `${symbol}\u00A0${num.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -34,3 +34,21 @@ export function formatDate(date: Date | string | null | undefined): string {
     year: 'numeric',
   });
 }
+
+/**
+ * Format date and time (e.g. 23 Oct 2026, 03:25 PM)
+ */
+export function formatDateTime(date: Date | string | null | undefined): string {
+  if (!date) return '-';
+  const d = typeof date === 'string' ? new Date(date) : date;
+  if (isNaN(d.getTime())) return '-';
+  return d.toLocaleString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+}
+

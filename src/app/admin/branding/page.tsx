@@ -21,14 +21,14 @@ export default async function BrandingSettingsPage() {
           <div className="flex items-center space-x-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2.5">
               <Palette className="h-6 w-6 text-emerald-500" />
-              <span>Corporate Branding & Identity</span>
+              <span>Branding</span>
             </h1>
             <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              Dynamic Metadata
+              Custom Theme
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Configure dynamic company branding, logo assets, and custom theme tokens
+            Customize application name, logo, and theme colors.
           </p>
         </div>
       </div>
@@ -38,10 +38,10 @@ export default async function BrandingSettingsPage() {
         <Card className="lg:col-span-2 rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
           <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800/80">
             <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              Brand Identity Attributes
+              Branding Settings
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
-              Changes persist immediately to PostgreSQL through Drizzle ORM without requiring rebuilds
+              Update application name and appearance.
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-5">

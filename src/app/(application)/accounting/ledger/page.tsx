@@ -28,16 +28,11 @@ export default async function GeneralLedgerPage({ searchParams }: LedgerPageProp
     <AppShell>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
-          <div className="flex items-center space-x-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              General Ledger Account Drilldown
-            </h1>
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              T-Account Audit
-            </span>
-          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            General Ledger
+          </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Account-by-account transaction trail with chronological running balances
+            Detailed transaction history and running balances by account.
           </p>
         </div>
       </div>
@@ -47,7 +42,7 @@ export default async function GeneralLedgerPage({ searchParams }: LedgerPageProp
         <form method="GET" className="flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
             <Filter className="h-4 w-4 text-emerald-500" />
-            <span>Select Ledger Account:</span>
+            <span>Account:</span>
           </div>
           <select
             name="accountId"

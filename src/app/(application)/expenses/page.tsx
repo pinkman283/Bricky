@@ -8,35 +8,132 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { formatCurrency, formatDate } from '@/lib/utils';
-import { Receipt, Plus, FileText, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Receipt, Plus, CheckCircle2, DollarSign, Wallet, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
+import { Money } from '@/lib/accounting/decimal-math';
+import { getActiveProject } from '@/lib/project/active-project';
+import { DeleteExpenseButton } from '@/components/expenses/delete-expense-button';
+
+export const dynamic = 'force-dynamic';
 
 export default async function ExpensesPage() {
-  const [expensesList, projectsList] = await Promise.all([
+  const [expensesList, projectData, nextExpenseCode] = await Promise.all([
     ExpenseRepository.findAll(),
-    ProjectRepository.findAll(),
+    getActiveProject(),
+    ExpenseRepository.generateNextCode(),
   ]);
 
-  const activeProject = projectsList[0];
+  const activeProject = projectData.activeProject;
   const phases = activeProject ? await ProjectRepository.findPhases(activeProject.id) : [];
+  const phaseMap = new Map(phases.map((p) => [p.id, p]));
+
+  // Calculate executive KPI metrics
+  let totalSpent = Money.from(0);
+  let cashSpent = Money.from(0);
+  let bankSpent = Money.from(0);
+  let postedCount = 0;
+
+  for (const exp of expensesList) {
+    const amt = Money.from(exp.totalAmount || 0);
+    totalSpent = totalSpent.add(amt);
+    if (exp.paymentMethod === 'cash') {
+      cashSpent = cashSpent.add(amt);
+    } else {
+      bankSpent = bankSpent.add(amt);
+    }
+    if (exp.journalEntryId) {
+      postedCount++;
+    }
+  }
 
   return (
     <AppShell>
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Construction Expense Vouchers
+              Expenses
             </h1>
             <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              {expensesList.length} Vouchers
+              {expensesList.length} Expenses
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Direct site disbursements automatically posted to General Ledger accounts
+            Record, track, and reconcile on-site construction expenditures and petty cash disbursements.
           </p>
         </div>
+      </div>
+
+      {/* 4 Financial KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Total Expenses */}
+        <Card className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Total Expenses
+            </span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <DollarSign className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
+            {formatCurrency(totalSpent.toFixed(2))}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">All recorded site disbursements</p>
+        </Card>
+
+        {/* Cash Disbursements */}
+        <Card className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Cash Payments
+            </span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+              <Wallet className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
+            {formatCurrency(cashSpent.toFixed(2))}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">Petty cash & on-site vouchers</p>
+        </Card>
+
+        {/* Bank & Digital Transfers */}
+        <Card className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Bank & Digital
+            </span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
+              <ArrowUpRight className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
+            {formatCurrency(bankSpent.toFixed(2))}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">Transfers, cheques & bKash</p>
+        </Card>
+
+        {/* Accounting Ledger Status */}
+        <Card className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Ledger Health
+            </span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+              <CheckCircle2 className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
+            {postedCount}/{expensesList.length} Posted
+          </p>
+          <p className="mt-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+            Double-entry balanced
+          </p>
+        </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -46,9 +143,9 @@ export default async function ExpensesPage() {
             <div className="space-y-0.5">
               <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
                 <Receipt className="h-4 w-4 text-emerald-500" />
-                <span>Disbursement Voucher Register</span>
+                <span>Expense Register</span>
               </CardTitle>
-              <p className="text-[11px] text-slate-500">Live general ledger linked expenses</p>
+              <p className="text-[11px] text-slate-500">Chronological ledger of site expenditures</p>
             </div>
             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-mono font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
               BDT (৳)
@@ -58,67 +155,95 @@ export default async function ExpensesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-28">Voucher #</TableHead>
-                  <TableHead className="w-24">Date</TableHead>
-                  <TableHead>Payee / Description</TableHead>
-                  <TableHead className="w-28">Category</TableHead>
-                  <TableHead className="w-24">Method</TableHead>
-                  <TableHead className="text-right w-28">Total (BDT)</TableHead>
-                  <TableHead className="w-20 text-center">GL</TableHead>
+                  <TableHead className="w-24">Expense #</TableHead>
+                  <TableHead className="w-20">Date</TableHead>
+                  <TableHead>Payee / Purpose</TableHead>
+                  <TableHead className="w-20">Phase</TableHead>
+                  <TableHead className="w-24">Category</TableHead>
+                  <TableHead className="w-20">Method</TableHead>
+                  <TableHead className="text-right w-28">Amount (৳)</TableHead>
+                  <TableHead className="w-16 text-center">Status</TableHead>
+                  <TableHead className="w-14 text-center">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {expensesList.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center text-slate-400 py-8">
-                      No expense disbursements recorded yet.
+                    <TableCell colSpan={9} className="text-center py-12 text-slate-400 text-xs">
+                      No expenses recorded yet. Use the form on the right to log a site expense.
                     </TableCell>
                   </TableRow>
                 ) : (
-                  expensesList.map((exp) => (
-                    <TableRow key={exp.id} className="group">
-                      <TableCell className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
-                        <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px]">
-                          {exp.expenseNumber}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-xs text-slate-500">
-                        {formatDate(exp.expenseDate)}
-                      </TableCell>
-                      <TableCell>
-                        <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                          {exp.payeeName}
-                        </div>
-                        <div className="text-[11px] text-slate-500 truncate max-w-xs">
-                          {exp.description}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="text-[10px] uppercase font-mono tracking-wider">
-                          {exp.category.replace('_', ' ')}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-xs capitalize text-slate-600 dark:text-slate-400">
-                        {exp.paymentMethod.replace('_', ' ')}
-                      </TableCell>
-                      <TableCell className="text-right font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
-                        {formatCurrency(exp.totalAmount)}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        {exp.journalEntryId ? (
-                          <Link href="/accounting/journals" title="View posted Journal Entry">
-                            <Badge variant="success" dot className="text-[10px] uppercase cursor-pointer">
-                              Posted
-                            </Badge>
-                          </Link>
-                        ) : (
-                          <Badge variant="secondary" className="text-[10px] uppercase">
-                            Draft
+                  expensesList.map((exp) => {
+                    const phase = exp.phaseId ? phaseMap.get(exp.phaseId) : null;
+
+                    return (
+                      <TableRow
+                        key={exp.id}
+                        className="group hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors"
+                      >
+                        <TableCell className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                          <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px] border border-slate-200/70 dark:border-slate-700/70">
+                            {exp.expenseNumber}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-xs text-slate-500 whitespace-nowrap">
+                          {formatDate(exp.expenseDate)}
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                            {exp.payeeName}
+                          </div>
+                          <div className="text-[11px] text-slate-500 truncate max-w-xs">
+                            {exp.description}
+                          </div>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {phase ? (
+                            <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono font-medium text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70">
+                              {phase.code}
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-slate-400">-</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="text-[10px] uppercase font-mono tracking-wider whitespace-nowrap">
+                            {exp.category.replace('_', ' ')}
                           </Badge>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))
+                        </TableCell>
+                        <TableCell className="text-xs capitalize text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                          {exp.paymentMethod.replace('_', ' ')}
+                        </TableCell>
+                        <TableCell className="text-right font-mono text-xs font-bold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
+                          {formatCurrency(exp.totalAmount)}
+                        </TableCell>
+                        <TableCell className="text-center whitespace-nowrap">
+                          {exp.journalEntryId ? (
+                            <Link href="/accounting/journals" title="View posted Journal Entry">
+                              <Badge variant="success" dot className="text-[10px] uppercase cursor-pointer">
+                                Posted
+                              </Badge>
+                            </Link>
+                          ) : (
+                            <Badge variant="secondary" className="text-[10px] uppercase">
+                              Draft
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-center w-14 whitespace-nowrap">
+                          <div className="flex items-center justify-center">
+                            <DeleteExpenseButton
+                              expenseId={exp.id}
+                              expenseNumber={exp.expenseNumber}
+                              payeeName={exp.payeeName}
+                              amount={exp.totalAmount}
+                            />
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
                 )}
               </TableBody>
             </Table>
@@ -133,7 +258,7 @@ export default async function ExpensesPage() {
               <span>Record Expense</span>
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
-              Generates Dr. Expense, Cr. Cash/Bank in General Ledger
+              Log an on-site material, labor, or utility cost
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -141,44 +266,62 @@ export default async function ExpensesPage() {
               <input type="hidden" name="projectId" value={activeProject?.id || ''} />
 
               <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Expense Voucher #
+                  </label>
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-medium">
+                    Auto: {nextExpenseCode}
+                  </span>
+                </div>
+                <Input
+                  name="expenseNumber"
+                  placeholder={`Auto-assigned: ${nextExpenseCode}`}
+                  className="text-xs font-mono uppercase"
+                  disabled
+                />
+              </div>
+
+              <div className="space-y-1">
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Construction Phase
                 </label>
-                <select
+                <Select
                   name="phaseId"
-                  className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
-                >
-                  <option value="">Select Phase (Optional)</option>
-                  {phases.map((ph) => (
-                    <option key={ph.id} value={ph.id}>
-                      {ph.code} - {ph.name}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="Select Phase (Optional)"
+                  options={[
+                    { value: '', label: 'General / Overheads (No Phase)' },
+                    ...phases.map((ph) => ({
+                      value: ph.id,
+                      label: `${ph.code} - ${ph.name}`,
+                    })),
+                  ]}
+                />
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Expense Category
                 </label>
-                <select
+                <Select
                   name="category"
+                  defaultValue="material"
                   required
-                  className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
-                >
-                  <option value="material">Material (Small Local Buy)</option>
-                  <option value="labor">Daily Labor Wages</option>
-                  <option value="equipment_rental">Equipment & Machinery Rental</option>
-                  <option value="transport">Site Logistics & Freight</option>
-                  <option value="permits_fees">Permits, Approvals & Government Fees</option>
-                  <option value="utilities">Site Electricity & Water</option>
-                  <option value="site_supplies">General Site Overhead & Security</option>
-                </select>
+                  options={[
+                    { value: 'material', label: 'Material (Small Local Buy)' },
+                    { value: 'labor', label: 'Daily Labor Wages' },
+                    { value: 'equipment_rental', label: 'Equipment & Machinery Rental' },
+                    { value: 'transport', label: 'Site Logistics & Freight' },
+                    { value: 'permits_fees', label: 'Permits, Approvals & Government Fees' },
+                    { value: 'utilities', label: 'Site Electricity & Water' },
+                    { value: 'site_supplies', label: 'General Site Overhead & Security' },
+                  ]}
+                />
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Payee / Vendor Name
+                  Payee / Vendor Name *
                 </label>
                 <Input
                   name="payeeName"
@@ -190,7 +333,7 @@ export default async function ExpensesPage() {
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Description / Purpose
+                  Description / Purpose *
                 </label>
                 <Input
                   name="description"
@@ -203,7 +346,7 @@ export default async function ExpensesPage() {
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Net Amount (৳)
+                    Net Amount (৳) *
                   </label>
                   <Input
                     name="amount"
@@ -233,19 +376,20 @@ export default async function ExpensesPage() {
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Payment Method
                   </label>
-                  <select
+                  <Select
                     name="paymentMethod"
-                    className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
-                  >
-                    <option value="cash">Site Cash (10100)</option>
-                    <option value="bank_transfer">Bank Wire (10200)</option>
-                    <option value="cheque">Cheque (10200)</option>
-                    <option value="mobile_banking">bKash / Nagad</option>
-                  </select>
+                    defaultValue="cash"
+                    options={[
+                      { value: 'cash', label: 'Cash' },
+                      { value: 'bank_transfer', label: 'Bank Transfer' },
+                      { value: 'cheque', label: 'Cheque' },
+                      { value: 'mobile_banking', label: 'bKash / Nagad' },
+                    ]}
+                  />
                 </div>
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Disbursement Date
+                    Expense Date
                   </label>
                   <Input name="expenseDate" type="date" className="text-xs" />
                 </div>
@@ -253,10 +397,10 @@ export default async function ExpensesPage() {
 
               <Button
                 type="submit"
-                className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold shadow-md shadow-emerald-600/20 text-xs mt-2"
+                className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold shadow-md shadow-emerald-600/20 text-xs mt-2 cursor-pointer"
               >
                 <Plus className="mr-1.5 h-4 w-4" />
-                <span>Post Expense to Ledger</span>
+                <span>Save Expense</span>
               </Button>
             </form>
           </CardContent>

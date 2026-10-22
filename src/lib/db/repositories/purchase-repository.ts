@@ -159,6 +159,16 @@ export class PurchaseRepository {
     return invoice;
   }
 
+  static async updateInvoice(id: string, data: Partial<NewSupplierInvoice>): Promise<SupplierInvoice> {
+    const db = this.getDb();
+    const [updated] = await db
+      .update(supplierInvoices)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(supplierInvoices.id, id))
+      .returning();
+    return updated;
+  }
+
   static async applyPaymentToInvoice(invoiceId: string, paymentAmount: string | number): Promise<SupplierInvoice> {
     const db = this.getDb();
     const [inv] = await db.select().from(supplierInvoices).where(eq(supplierInvoices.id, invoiceId)).limit(1);
@@ -185,5 +195,58 @@ export class PurchaseRepository {
       .returning();
 
     return updated;
+  }
+
+  static async revertInvoicePayment(invoiceId: string, paymentAmount: string | number): Promise<SupplierInvoice | null> {
+    const db = this.getDb();
+    const [inv] = await db.select().from(supplierInvoices).where(eq(supplierInvoices.id, invoiceId)).limit(1);
+    if (!inv) return null;
+
+    const newPaid = Money.from(inv.paidAmount).sub(paymentAmount);
+    const total = Money.from(inv.totalAmount);
+    const newOutstanding = total.sub(newPaid);
+
+    let status = 'unpaid';
+    if (newPaid.isPositive() && newOutstanding.isPositive()) {
+      status = 'partially_paid';
+    } else if (newOutstanding.isZero() || newOutstanding.isNegative()) {
+      status = 'paid';
+    }
+
+    const [updated] = await db
+      .update(supplierInvoices)
+      .set({
+        paidAmount: newPaid.isNegative() ? '0.0000' : newPaid.toDbPrecision(),
+        outstandingBalance: newOutstanding.toDbPrecision(),
+        status,
+        updatedAt: new Date(),
+      })
+      .where(eq(supplierInvoices.id, invoiceId))
+      .returning();
+
+    return updated;
+  }
+
+  static async generateNextInvoiceNumber(): Promise<string> {
+    const db = this.getDb();
+    const year = new Date().getFullYear();
+    const prefix = `INV-${year}-`;
+    const invoices = await db.select({ invoiceNumber: supplierInvoices.invoiceNumber }).from(supplierInvoices);
+    let maxNum = 0;
+    for (const inv of invoices) {
+      if (inv.invoiceNumber && inv.invoiceNumber.startsWith(prefix)) {
+        const numPart = parseInt(inv.invoiceNumber.slice(prefix.length), 10);
+        if (!isNaN(numPart) && numPart > maxNum) {
+          maxNum = numPart;
+        }
+      }
+    }
+    return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
+  }
+
+  static async deleteInvoice(id: string): Promise<boolean> {
+    const db = this.getDb();
+    const result = await db.delete(supplierInvoices).where(eq(supplierInvoices.id, id)).returning();
+    return result.length > 0;
   }
 }

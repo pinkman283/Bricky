@@ -53,8 +53,11 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     letter-spacing: -0.011em;
+  }
+
+  select, input, textarea, button {
+    border-radius: var(--radius);
   }
 }
 

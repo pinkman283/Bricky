@@ -11,8 +11,9 @@ import {
   AlertCircle,
   HelpCircle,
   X,
+
+
   ArrowRight,
-  ShieldCheck,
 } from 'lucide-react';
 
 interface LoginFormProps {
@@ -41,11 +42,11 @@ export function LoginForm({ initialError }: LoginFormProps) {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setError('Please enter your workspace email address');
+      setError('Please enter your email address');
       return;
     }
     if (!password) {
-      setError('Please enter your account password');
+      setError('Please enter your password');
       return;
     }
 
@@ -79,7 +80,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
         >
           <AlertCircle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
           <div className="flex-1">
-            <p className="font-semibold text-rose-300">Authentication Failed</p>
+            <p className="font-semibold text-rose-300">Sign in failed</p>
             <p className="mt-0.5 text-rose-300/90 leading-relaxed font-normal">{error}</p>
           </div>
           <button
@@ -101,7 +102,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
             htmlFor="email-input"
             className="block text-[13px] font-medium text-slate-200 tracking-tight"
           >
-            Corporate Email
+            Email
           </label>
           <div className="group relative flex items-center rounded-xl border border-white/[0.08] bg-[#07090e]/90 transition-all duration-200 hover:border-white/[0.14] focus-within:border-emerald-500/80 focus-within:ring-2 focus-within:ring-emerald-500/20 focus-within:bg-[#07090e] shadow-[inset_0_1.5px_3px_rgba(0,0,0,0.6)]">
             <div className="pointer-events-none pl-3.5 text-slate-500 group-focus-within:text-emerald-400 transition-colors">
@@ -197,7 +198,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
           </label>
         </div>
 
-        {/* Premium Tactile Submit Button */}
+        {/* Tactile Submit Button */}
         <button
           type="submit"
           disabled={isPending}
@@ -206,25 +207,16 @@ export function LoginForm({ initialError }: LoginFormProps) {
           {isPending ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin text-white" />
-              <span>Authenticating workspace...</span>
+              <span>Signing in...</span>
             </>
           ) : (
             <>
-              <span>Sign In to Workspace</span>
+              <span>Sign In</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </>
           )}
         </button>
       </form>
-
-      {/* Enterprise Security Micro-Pills */}
-      <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-slate-500">
-        <span className="flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400/80" />
-          <span>256-Bit TLS Encryption</span>
-        </span>
-        <span className="font-mono text-[10px] text-slate-500">SOC-2 Type II</span>
-      </div>
 
       {/* Forgot Password Modal */}
       {showForgotModal && (
@@ -244,13 +236,13 @@ export function LoginForm({ initialError }: LoginFormProps) {
             </div>
             <div className="mt-4 space-y-2">
               <h3 className="text-sm font-semibold text-white">
-                Workspace Credential Recovery
+                Reset Password
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed font-normal">
-                Bricky employs cryptographic zero-trust authentication. To reset your corporate credentials, please contact your primary Super Administrator.
+                Please contact your system administrator to reset your password or access credentials.
               </p>
               <div className="rounded-xl border border-white/[0.08] bg-[#07090e] p-3 text-xs">
-                <p className="text-slate-500 text-[11px]">Authorized Super Admin:</p>
+                <p className="text-slate-500 text-[11px]">Administrator Contact:</p>
                 <p className="font-mono text-emerald-400 font-medium mt-0.5 text-xs">
                   ss@gmail.com
                 </p>
@@ -262,7 +254,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
                 onClick={() => setShowForgotModal(false)}
                 className="w-full h-9 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-200 transition-colors cursor-pointer"
               >
-                Return to Login
+                Back to Sign In
               </button>
             </div>
           </div>

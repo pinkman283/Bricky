@@ -30,11 +30,11 @@ export default async function SystemSettingsPage() {
               <span>Application Settings</span>
             </h1>
             <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              Locales & Accounting
+              Preferences
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Regional locales, reporting currency, numbering sequences, and accounting defaults
+            Configure currency, timezone, and formatting defaults.
           </p>
         </div>
       </div>
@@ -43,10 +43,10 @@ export default async function SystemSettingsPage() {
         <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
           <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800/80">
             <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              Regional & Financial Parameters
+              Regional & Currency Settings
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
-              Configures default currency rendering and timezone calculations across all modules
+              Set the default currency and timezone for your organization.
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-5">

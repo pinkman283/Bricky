@@ -21,14 +21,14 @@ export default async function AuditLogsPage() {
           <div className="flex items-center space-x-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2.5">
               <History className="h-6 w-6 text-emerald-500" />
-              <span>Immutable System Audit Trail</span>
+              <span>Audit Logs</span>
             </h1>
             <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              Append-Only
+              Activity History
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Append-only chronicle of all administrative modifications, financial postings, and provider actions
+            Log of all system modifications, transactions, and user activity.
           </p>
         </div>
       </div>
@@ -37,10 +37,10 @@ export default async function AuditLogsPage() {
         <CardHeader className="pb-3 flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
           <div className="space-y-0.5">
             <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              Audit Event Records
+              Recent Activity
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
-              Chronologically logged in PostgreSQL via Drizzle ORM. Tamper-evident record retention.
+              Chronological record of recent system actions.
             </CardDescription>
           </div>
           <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-mono font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">

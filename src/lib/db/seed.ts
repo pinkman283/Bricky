@@ -140,10 +140,10 @@ export async function runSeed() {
     const [project] = await db
       .insert(projects)
       .values({
-        code: 'PRJ-GULSHAN-01',
-        name: 'Gulshan Luxury Villa Residence',
-        description: 'Design and construction of 6-storied residential building with basement parking',
-        location: 'Plot 12, Road 45, Gulshan-2, Dhaka-1212',
+        code: 'PRJ-2026-01',
+        name: 'Skyline Commercial Center',
+        description: 'Design and construction of multi-story complex with underground parking',
+        location: 'Central Financial District',
         status: 'active',
         totalBudget: '25000000.0000', // 2.5 Crore BDT
         currency: 'BDT',
@@ -182,6 +182,50 @@ export async function runSeed() {
             name: p.name,
             plannedBudget: p.budget,
             status: p.seq <= 3 ? 'in_progress' : 'pending',
+          })
+          .onConflictDoNothing();
+      }
+    }
+
+    // 6b. Seed Sample Single Building / Villa Project (Multi-Purpose Support)
+    console.log('  -> Seeding Sample Single Building / Villa Project...');
+    const [villaProject] = await db
+      .insert(projects)
+      .values({
+        code: 'PRJ-2026-02',
+        name: 'Pinecrest Villa (G+2 Residence)',
+        description: 'Turnkey construction of single residential luxury villa with private garden',
+        location: 'Lakeview Residential Enclave',
+        status: 'active',
+        totalBudget: '8500000.0000', // 85 Lakh BDT
+        currency: 'BDT',
+        startDate: new Date('2026-03-01'),
+        plannedCompletionDate: new Date('2026-12-15'),
+        createdById: adminUser?.id,
+      })
+      .onConflictDoNothing()
+      .returning();
+
+    if (villaProject) {
+      console.log('  -> Seeding 6 Streamlined Phases for Single Building...');
+      const villaPhases = [
+        { seq: 1, code: 'PH-01', name: 'Site Preparation & Foundation Earthwork', budget: '1200000.0000', status: 'completed' },
+        { seq: 2, code: 'PH-02', name: 'Structural Superstructure & RCC Columns', budget: '2500000.0000', status: 'in_progress' },
+        { seq: 3, code: 'PH-03', name: 'Masonry, Brickwork & Enclosure', budget: '1400000.0000', status: 'pending' },
+        { seq: 4, code: 'PH-04', name: 'Plumbing, Electrical & Mechanical Rough-in', budget: '1100000.0000', status: 'pending' },
+        { seq: 5, code: 'PH-05', name: 'Interior Plaster, Tiles, Paint & Fixtures', budget: '1800000.0000', status: 'pending' },
+        { seq: 6, code: 'PH-06', name: 'Final Inspection, Testing & Handover', budget: '500000.0000', status: 'pending' },
+      ];
+      for (const vp of villaPhases) {
+        await db
+          .insert(constructionPhases)
+          .values({
+            projectId: villaProject.id,
+            sequenceOrder: vp.seq,
+            code: vp.code,
+            name: vp.name,
+            plannedBudget: vp.budget,
+            status: vp.status,
           })
           .onConflictDoNothing();
       }

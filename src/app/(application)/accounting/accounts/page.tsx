@@ -26,11 +26,11 @@ export default async function AccountsPage() {
   });
 
   const typeHeaders: Record<string, { title: string; color: string; desc: string }> = {
-    asset: { title: '10000 - Asset Accounts', color: 'bg-emerald-500', desc: 'Cash, bank accounts, construction inventory, contractor advances' },
-    liability: { title: '20000 - Liability Accounts', color: 'bg-rose-500', desc: 'Supplier payables, contractor payables, retention money withheld' },
-    equity: { title: "30000 - Owner's Equity Accounts", color: 'bg-indigo-500', desc: 'Capital contributions, partner drawings, retained earnings' },
-    revenue: { title: '40000 - Revenue & Income Accounts', color: 'bg-sky-500', desc: 'Project billings and surplus material scrap sales' },
-    expense: { title: '50000 - Construction Expense Accounts', color: 'bg-amber-500', desc: 'Materials installed, direct labor, subcontracts, rental, utilities' },
+    asset: { title: '10000 - Assets', color: 'bg-emerald-500', desc: 'Cash, bank accounts, construction materials, contractor advances' },
+    liability: { title: '20000 - Liabilities', color: 'bg-rose-500', desc: 'Supplier and contractor payables, retention money' },
+    equity: { title: "30000 - Equity", color: 'bg-indigo-500', desc: 'Capital contributions and owner equity' },
+    revenue: { title: '40000 - Revenue & Income', color: 'bg-sky-500', desc: 'Project billings and sales' },
+    expense: { title: '50000 - Construction Expenses', color: 'bg-amber-500', desc: 'Materials, direct labor, subcontracts, equipment rental' },
   };
 
   return (
@@ -39,14 +39,14 @@ export default async function AccountsPage() {
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Chart of Accounts (COA)
+              Chart of Accounts
             </h1>
             <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              {accounts.length} Standard Accounts
+              {accounts.length} Accounts
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Categorical ledger hierarchy adhering to GAAP double-entry construction accounting
+            List of all financial accounts and categories.
           </p>
         </div>
       </div>

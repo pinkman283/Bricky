@@ -9,35 +9,140 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { formatCurrency, formatDate } from '@/lib/utils';
-import { CreditCard, Plus, ArrowDownRight, ShieldCheck } from 'lucide-react';
+import {
+  CreditCard,
+  Plus,
+  ArrowDownRight,
+  Landmark,
+  Wallet,
+  Users,
+} from 'lucide-react';
+import { Money } from '@/lib/accounting/decimal-math';
+import { DeletePaymentButton } from '@/components/payments/delete-payment-button';
 
 export const dynamic = 'force-dynamic';
 
-export default async function PaymentsPage() {
-  const [paymentsList, suppliersList, invoicesList] = await Promise.all([
+interface PageProps {
+  searchParams?: Promise<{ supplierId?: string; invoiceId?: string }>;
+}
+
+export default async function PaymentsPage({ searchParams }: PageProps) {
+  const resolvedParams = searchParams ? await searchParams : {};
+  const [paymentsList, suppliersList, invoicesList, nextPaymentCode] = await Promise.all([
     PaymentRepository.findAll(50),
     SupplierRepository.findAll(),
     PurchaseRepository.findAllInvoices(),
+    PaymentRepository.generateNextPaymentNumber(),
   ]);
 
   const unpaidInvoices = (invoicesList as any[]).filter((inv: any) => inv.invoice.status !== 'paid');
 
+  // Pre-fill selection if redirected from purchases
+  const defaultSupplierId = resolvedParams.supplierId || '';
+  const defaultInvoiceId = resolvedParams.invoiceId || '';
+  const targetInvoice = unpaidInvoices.find((inv: any) => inv.invoice.id === defaultInvoiceId);
+  const defaultAmount = targetInvoice ? targetInvoice.invoice.outstandingBalance : '';
+
+  // Calculate executive KPI metrics
+  let totalDisbursedMoney = Money.from(0);
+  let bankDisbursedMoney = Money.from(0);
+  let cashDisbursedMoney = Money.from(0);
+  const payeesSet = new Set<string>();
+
+  for (const row of paymentsList as any[]) {
+    const amt = Money.from(row.payment.totalAmount);
+    totalDisbursedMoney = totalDisbursedMoney.add(amt);
+    if (row.payment.paymentMethod === 'cash') {
+      cashDisbursedMoney = cashDisbursedMoney.add(amt);
+    } else {
+      bankDisbursedMoney = bankDisbursedMoney.add(amt);
+    }
+    if (row.payment.payeeName) {
+      payeesSet.add(row.payment.payeeName);
+    }
+  }
+
   return (
     <AppShell>
+      {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Disbursements & Settlements
+              Payments & Disbursements
             </h1>
             <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               {paymentsList.length} Disbursements
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Invoice payment allocations, bank transfers, and Accounts Payable liquidations
+            Track bank disbursements, cash settlements, and accounts payable clearance.
           </p>
+        </div>
+      </div>
+
+      {/* Financial Executive Summary KPI Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="p-4 rounded-2xl bg-white/95 dark:bg-[#11131b]/95 border border-slate-200/70 dark:border-slate-800/80 shadow-xs backdrop-blur-md space-y-2">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Total Disbursed</span>
+            <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <CreditCard className="h-4 w-4" />
+            </div>
+          </div>
+          <div>
+            <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 tracking-tight">
+              {formatCurrency(totalDisbursedMoney.toFixed(2))}
+            </div>
+            <p className="text-[10px] text-slate-400 mt-0.5">Total outflows across all channels</p>
+          </div>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-white/95 dark:bg-[#11131b]/95 border border-slate-200/70 dark:border-slate-800/80 shadow-xs backdrop-blur-md space-y-2">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Bank & Cheque</span>
+            <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+              <Landmark className="h-4 w-4" />
+            </div>
+          </div>
+          <div>
+            <div className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 tracking-tight">
+              {formatCurrency(bankDisbursedMoney.toFixed(2))}
+            </div>
+            <p className="text-[10px] text-slate-400 mt-0.5">Cleared via corporate bank accounts</p>
+          </div>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-white/95 dark:bg-[#11131b]/95 border border-slate-200/70 dark:border-slate-800/80 shadow-xs backdrop-blur-md space-y-2">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Petty & Site Cash</span>
+            <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <Wallet className="h-4 w-4" />
+            </div>
+          </div>
+          <div>
+            <div className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 tracking-tight">
+              {formatCurrency(cashDisbursedMoney.toFixed(2))}
+            </div>
+            <p className="text-[10px] text-slate-400 mt-0.5">Direct cash disbursements</p>
+          </div>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-white/95 dark:bg-[#11131b]/95 border border-slate-200/70 dark:border-slate-800/80 shadow-xs backdrop-blur-md space-y-2">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Payees Settled</span>
+            <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">
+              <Users className="h-4 w-4" />
+            </div>
+          </div>
+          <div>
+            <div className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 tracking-tight">
+              {payeesSet.size} Payees
+            </div>
+            <p className="text-[10px] text-slate-400 mt-0.5">Distinct suppliers and contractors</p>
+          </div>
         </div>
       </div>
 
@@ -48,9 +153,9 @@ export default async function PaymentsPage() {
             <div className="space-y-0.5">
               <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
                 <CreditCard className="h-4 w-4 text-emerald-500" />
-                <span>Disbursement Transactions</span>
+                <span>Payment History</span>
               </CardTitle>
-              <p className="text-[11px] text-slate-500">Chronological vendor settlement history</p>
+              <p className="text-[11px] text-slate-500">All disbursements made to suppliers & vendors</p>
             </div>
             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-mono font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
               BDT (৳)
@@ -65,15 +170,16 @@ export default async function PaymentsPage() {
                   <TableHead>Payee</TableHead>
                   <TableHead>From Account</TableHead>
                   <TableHead className="w-24">Method</TableHead>
-                  <TableHead className="text-right w-28">Amount (BDT)</TableHead>
-                  <TableHead className="w-28">Reference</TableHead>
+                  <TableHead className="text-right w-28">Amount (৳)</TableHead>
+                  <TableHead className="w-24">Reference</TableHead>
+                  <TableHead className="w-16 text-right pr-4">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {paymentsList.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center text-slate-400 py-8">
-                      No supplier payments recorded yet. Use the disbursement form on the right.
+                    <TableCell colSpan={8} className="text-center text-slate-400 py-8">
+                      No payments recorded yet.
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -102,6 +208,14 @@ export default async function PaymentsPage() {
                       <TableCell className="text-xs font-mono text-slate-500">
                         {row.payment.referenceNumber || '-'}
                       </TableCell>
+                      <TableCell className="text-right pr-4">
+                        <DeletePaymentButton
+                          paymentId={row.payment.id}
+                          paymentNumber={row.payment.paymentNumber}
+                          payeeName={row.payment.payeeName}
+                          amount={row.payment.totalAmount}
+                        />
+                      </TableCell>
                     </TableRow>
                   ))
                 )}
@@ -114,84 +228,107 @@ export default async function PaymentsPage() {
         <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-              <ArrowDownRight className="h-4 w-4 text-emerald-500" />
-              <span>Execute Payment</span>
+              <CreditCard className="h-4 w-4 text-emerald-500" />
+              <span>Make Payment</span>
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
-              Dr. Accounts Payable (20100), Cr. Bank/Cash (10200/10100)
+              Record a payment disbursement to a supplier
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form action={createSupplierPaymentAction} className="space-y-3.5">
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Select Supplier Payee
+                  Supplier / Vendor
                 </label>
-                <select
+                <Select
                   name="supplierId"
                   required
-                  className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
-                >
-                  {suppliersList.map((sup) => (
-                    <option key={sup.id} value={sup.id}>
-                      {sup.name} (Balance: {formatCurrency(sup.outstandingBalance)})
-                    </option>
-                  ))}
-                </select>
+                  defaultValue={defaultSupplierId}
+                  placeholder="Select Vendor / Supplier"
+                  options={suppliersList.map((sup) => ({
+                    value: sup.id,
+                    label: `${sup.name} (Balance: ${formatCurrency(sup.outstandingBalance)})`,
+                  }))}
+                />
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Allocate to Invoice (Optional)
                 </label>
-                <select
+                <Select
                   name="invoiceId"
-                  className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
-                >
-                  <option value="">General Payment / Advance</option>
-                  {(unpaidInvoices as any[]).map((inv: any) => (
-                    <option key={inv.invoice.id} value={inv.invoice.id}>
-                      {inv.invoice.invoiceNumber} - Due: {formatCurrency(inv.invoice.outstandingBalance)}
-                    </option>
-                  ))}
-                </select>
+                  defaultValue={defaultInvoiceId}
+                  placeholder="General Payment / Advance"
+                  options={[
+                    { value: '', label: 'General Payment / Advance' },
+                    ...(unpaidInvoices as any[]).map((inv: any) => ({
+                      value: inv.invoice.id,
+                      label: `${inv.invoice.invoiceNumber} - Due: ${formatCurrency(inv.invoice.outstandingBalance)}`,
+                    })),
+                  ]}
+                />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Disbursed Amount (৳)
-                </label>
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Payment Amount (৳)
+                  </label>
+                  {defaultAmount && (
+                    <span className="text-[10px] text-emerald-600 font-mono">
+                      Due: {formatCurrency(defaultAmount)}
+                    </span>
+                  )}
+                </div>
                 <Input
                   name="amount"
                   type="number"
                   step="0.01"
                   required
+                  defaultValue={defaultAmount || ''}
                   placeholder="e.g. 150000"
                   className="text-xs font-mono"
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Payment Method
-                </label>
-                <select
-                  name="paymentMethod"
-                  className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
-                >
-                  <option value="bank_transfer">Bank Wire / EFT (10200)</option>
-                  <option value="cheque">Account Payee Cheque (10200)</option>
-                  <option value="cash">Site Cash (10100)</option>
-                </select>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Method
+                  </label>
+                  <Select
+                    name="paymentMethod"
+                    defaultValue="bank_transfer"
+                    options={[
+                      { value: 'bank_transfer', label: 'Bank Transfer' },
+                      { value: 'cheque', label: 'Cheque' },
+                      { value: 'cash', label: 'Cash' },
+                    ]}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      Payment #
+                    </label>
+                  </div>
+                  <Input
+                    name="paymentNumber"
+                    placeholder={`Auto: ${nextPaymentCode}`}
+                    className="text-xs font-mono"
+                  />
+                </div>
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Cheque / Transaction Ref #
+                  Reference / Cheque #
                 </label>
                 <Input
                   name="referenceNumber"
-                  placeholder="e.g. CQ-982341 / BRAC-WIRE-019"
+                  placeholder="e.g. TXN-10293 or CQ-4412"
                   className="text-xs font-mono"
                 />
               </div>
@@ -202,7 +339,7 @@ export default async function PaymentsPage() {
                 </label>
                 <Input
                   name="notes"
-                  placeholder="e.g. Partial settlement for steel consignment"
+                  placeholder="e.g. Payment for material delivery"
                   className="text-xs"
                 />
               </div>
@@ -212,7 +349,7 @@ export default async function PaymentsPage() {
                 className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold shadow-md shadow-emerald-600/20 text-xs mt-2"
               >
                 <ArrowDownRight className="mr-1.5 h-4 w-4" />
-                <span>Execute Disbursement</span>
+                <span>Record Payment</span>
               </Button>
             </form>
           </CardContent>

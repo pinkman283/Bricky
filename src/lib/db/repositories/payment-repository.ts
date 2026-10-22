@@ -75,4 +75,30 @@ export class PaymentRepository {
       return payment;
     });
   }
+
+  static async generateNextPaymentNumber(): Promise<string> {
+    const db = this.getDb();
+    const year = new Date().getFullYear();
+    const prefix = `PAY-${year}-`;
+    const paymentRows = await db.select({ paymentNumber: payments.paymentNumber }).from(payments);
+    let maxNum = 0;
+    for (const p of paymentRows) {
+      if (p.paymentNumber && p.paymentNumber.startsWith(prefix)) {
+        const numPart = parseInt(p.paymentNumber.slice(prefix.length), 10);
+        if (!isNaN(numPart) && numPart > maxNum) {
+          maxNum = numPart;
+        }
+      }
+    }
+    return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
+  }
+
+  static async delete(id: string): Promise<boolean> {
+    const db = this.getDb();
+    return await (db as any).transaction(async (tx: any) => {
+      await tx.delete(paymentAllocations).where(eq(paymentAllocations.paymentId, id));
+      const result = await tx.delete(payments).where(eq(payments.id, id)).returning();
+      return result.length > 0;
+    });
+  }
 }

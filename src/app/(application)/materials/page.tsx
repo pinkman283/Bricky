@@ -10,6 +10,8 @@ import { formatCurrency } from '@/lib/utils';
 import { Package, Plus } from 'lucide-react';
 import { revalidatePath } from 'next/cache';
 import { Money } from '@/lib/accounting/decimal-math';
+import { DeleteMaterialButton } from '@/components/materials/delete-material-button';
+
 
 export const dynamic = 'force-dynamic';
 
@@ -43,14 +45,14 @@ export default async function MaterialsPage() {
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Construction Materials Catalog
+              Materials
             </h1>
             <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               {materialsList.length} Materials
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Standard unit costs, bill of quantities (BOQ) categories, and reorder thresholds
+            Manage material catalog, units of measure, and standard costs.
           </p>
         </div>
       </div>
@@ -62,9 +64,9 @@ export default async function MaterialsPage() {
             <div className="space-y-0.5">
               <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
                 <Package className="h-4 w-4 text-emerald-500" />
-                <span>Materials Master Items</span>
+                <span>Material Items</span>
               </CardTitle>
-              <p className="text-[11px] text-slate-500">Standard rates and units of measure</p>
+              <p className="text-[11px] text-slate-500">List of registered construction materials</p>
             </div>
             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-mono font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
               BDT (৳)
@@ -80,35 +82,49 @@ export default async function MaterialsPage() {
                   <TableHead className="w-20">Unit</TableHead>
                   <TableHead className="text-right w-36">Standard Cost</TableHead>
                   <TableHead className="text-right w-32">Reorder Level</TableHead>
+                  <TableHead className="w-16 text-center">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {materialsList.map((m) => (
-                  <TableRow key={m.id} className="group">
-                    <TableCell className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px]">
-                        {m.code}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      {m.name}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="text-[10px] uppercase font-mono tracking-wider">
-                        {m.category}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="font-mono text-xs text-slate-600 dark:text-slate-400 uppercase font-semibold">
-                      {m.unitOfMeasure}
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                      {formatCurrency(m.standardCost)}
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-xs text-slate-500">
-                      {Number(m.reorderLevel).toLocaleString()}
+                {materialsList.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-12 text-slate-400 text-xs">
+                      No materials registered yet. Add a material using the form on the right.
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : (
+                  materialsList.map((m) => (
+                    <TableRow key={m.id} className="group hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors">
+                      <TableCell className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                        <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px] border border-slate-200/70 dark:border-slate-700/70">
+                          {m.code}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        {m.name}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="text-[10px] uppercase font-mono tracking-wider">
+                          {m.category}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="font-mono text-xs text-slate-600 dark:text-slate-400 uppercase font-semibold">
+                        {m.unitOfMeasure}
+                      </TableCell>
+                      <TableCell className="text-right font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums whitespace-nowrap">
+                        {formatCurrency(m.standardCost)}
+                      </TableCell>
+                      <TableCell className="text-right font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">
+                        {Number(m.reorderLevel).toLocaleString()}
+                      </TableCell>
+                      <TableCell className="text-center w-16 whitespace-nowrap">
+                        <div className="flex items-center justify-center">
+                          <DeleteMaterialButton materialId={m.id} materialName={m.name} />
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </CardContent>
@@ -119,10 +135,10 @@ export default async function MaterialsPage() {
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
               <Plus className="h-4 w-4 text-emerald-500" />
-              <span>Add Material Item</span>
+              <span>Add Material</span>
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
-              Registers item into catalog with unit of measure and standard rate
+              Add a new material to the catalog
             </CardDescription>
           </CardHeader>
           <CardContent>

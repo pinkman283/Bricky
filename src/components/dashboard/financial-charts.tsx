@@ -78,9 +78,9 @@ export function FinancialCharts({ categoryData, phaseData }: FinancialChartsProp
           <div className="space-y-0.5">
             <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
               <PieIcon className="h-4 w-4 text-emerald-500" />
-              <span>Expenditure by Category</span>
+              <span>Expenses by Category</span>
             </CardTitle>
-            <p className="text-[11px] text-slate-500">Live allocation across construction categories</p>
+            <p className="text-[11px] text-slate-500">Breakdown of project expenses</p>
           </div>
           <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-mono font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
             BDT (৳)
@@ -94,10 +94,10 @@ export function FinancialCharts({ categoryData, phaseData }: FinancialChartsProp
                   <PieIcon className="h-5 w-5" />
                 </div>
                 <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                  No expenditure vouchers recorded
+                  No expenses recorded yet
                 </p>
                 <p className="text-[11px] text-slate-400 max-w-[220px]">
-                  Add expenses or material purchases to view categorical breakdown
+                  Record an expense to see the category breakdown
                 </p>
               </div>
             ) : (
@@ -141,14 +141,16 @@ export function FinancialCharts({ categoryData, phaseData }: FinancialChartsProp
           <div className="space-y-0.5">
             <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
               <BarChart3 className="h-4 w-4 text-emerald-500" />
-              <span>Phase Budget vs Actual Spend</span>
+              <span>Budget vs Actual by Phase</span>
             </CardTitle>
-            <p className="text-[11px] text-slate-500">Planned allocation vs actual spend per phase</p>
+            <p className="text-[11px] text-slate-500">Compare planned budget and actual costs</p>
           </div>
-          <span className="flex items-center space-x-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-            <TrendingUp className="h-3.5 w-3.5" />
-            <span>12 Phases</span>
-          </span>
+          {phaseData.length > 0 && (
+            <span className="flex items-center space-x-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <TrendingUp className="h-3.5 w-3.5" />
+              <span>{phaseData.length} Phases</span>
+            </span>
+          )}
         </CardHeader>
         <CardContent>
           <div className="h-64 w-full pt-2">
