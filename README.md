@@ -86,7 +86,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 | Role | Email | Password | Access Scope |
 | :--- | :--- | :--- | :--- |
-| **Super Administrator** | `admin@bricky.construction` | `admin123456` | Full system, admin panel, database switching, branding |
+| **Super Administrator** | `ss@gmail.com` | `ss112233` | Full system, admin panel, database switching, branding |
 | **Chief Accountant** | `accountant@bricky.construction` | `accountant123456` | Chart of accounts, journals, ledger, reconciliations, AP |
 
 ---

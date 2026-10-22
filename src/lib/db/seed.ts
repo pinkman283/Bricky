@@ -44,14 +44,14 @@ export async function runSeed() {
     // 2. Seed Default Administrative & Operational Users
     console.log('  -> Seeding Administrative Users...');
     const salt = await bcrypt.genSalt(10);
-    const adminPasswordHash = await bcrypt.hash('admin123456', salt);
+    const superAdminPasswordHash = await bcrypt.hash('ss112233', salt);
     const accountantPasswordHash = await bcrypt.hash('accountant123456', salt);
 
     const [adminUser] = await db
       .insert(users)
       .values({
-        email: 'admin@bricky.construction',
-        passwordHash: adminPasswordHash,
+        email: 'ss@gmail.com',
+        passwordHash: superAdminPasswordHash,
         fullName: 'System Super Administrator',
         role: 'super_admin',
         isActive: true,

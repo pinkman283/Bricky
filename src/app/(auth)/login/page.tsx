@@ -1,10 +1,9 @@
 import React from 'react';
 import { loginAction } from '@/app/actions/auth-actions';
 import { BrandingRepository } from '@/lib/db/repositories/branding-repository';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Lock, Mail, HardHat, ShieldCheck, ArrowRight, Sparkles, Building2 } from 'lucide-react';
+import { Lock, Mail, ArrowRight, Building2 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,7 +52,6 @@ export default async function LoginPage() {
                 <Input
                   name="email"
                   type="email"
-                  defaultValue="admin@bricky.construction"
                   placeholder="name@company.com"
                   required
                   className="pl-10 h-10 rounded-xl bg-slate-900/80 border-slate-700/80 text-white placeholder:text-slate-500 focus-visible:ring-emerald-500/40 focus-visible:border-emerald-500"
@@ -70,7 +68,6 @@ export default async function LoginPage() {
                 <Input
                   name="password"
                   type="password"
-                  defaultValue="admin123456"
                   placeholder="••••••••••••"
                   required
                   className="pl-10 h-10 rounded-xl bg-slate-900/80 border-slate-700/80 text-white placeholder:text-slate-500 focus-visible:ring-emerald-500/40 focus-visible:border-emerald-500"
@@ -86,26 +83,6 @@ export default async function LoginPage() {
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </form>
-
-          {/* Quick Demo Credentials Assistant */}
-          <div className="mt-6 rounded-xl border border-white/5 bg-slate-900/50 p-3.5 space-y-2.5 text-xs text-slate-400">
-            <div className="flex items-center space-x-1.5 font-semibold text-slate-300">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" />
-              <span>Development Workspace Profiles</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
-              <div className="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80 space-y-0.5">
-                <p className="font-semibold text-emerald-400">Super Admin</p>
-                <p className="text-slate-300 font-mono text-[10px] truncate">admin@bricky.construction</p>
-                <p className="text-slate-500 font-mono text-[10px]">admin123456</p>
-              </div>
-              <div className="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80 space-y-0.5">
-                <p className="font-semibold text-emerald-400">Accountant</p>
-                <p className="text-slate-300 font-mono text-[10px] truncate">accountant@bricky.construction</p>
-                <p className="text-slate-500 font-mono text-[10px]">accountant123456</p>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
