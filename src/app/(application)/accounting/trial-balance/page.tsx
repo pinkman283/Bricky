@@ -1,5 +1,4 @@
 import React from 'react';
-import { AppShell } from '@/components/layout/app-shell';
 import { AccountingRepository } from '@/lib/db/repositories/accounting-repository';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableFooter } from '@/components/ui/table';
@@ -14,10 +13,10 @@ export default async function TrialBalancePage() {
   const trialBalance = await AccountingRepository.getTrialBalance();
 
   return (
-    <AppShell>
+    <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white">
             Trial Balance
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -28,16 +27,16 @@ export default async function TrialBalancePage() {
 
       {/* Balanced Status Banner */}
       <div
-        className={`rounded-2xl border p-5 shadow-xs backdrop-blur-md transition-all ${
+        className={`rounded-md border p-5 shadow-xs backdrop-blur-md transition-all ${
           trialBalance.isBalanced
-            ? 'border-emerald-500/30 bg-emerald-50/60 dark:border-emerald-500/20 dark:bg-emerald-950/20'
+            ? 'border-[#7047EB]/30 bg-emerald-50/60 dark:border-[#7047EB]/20 dark:bg-emerald-950/20'
             : 'border-rose-500/30 bg-rose-50/60 dark:border-rose-500/20 dark:bg-rose-950/20'
         }`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center space-x-3.5">
             <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-xs ${
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md shadow-xs ${
                 trialBalance.isBalanced
                   ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                   : 'bg-rose-500/20 text-rose-600 dark:text-rose-400'
@@ -76,11 +75,11 @@ export default async function TrialBalancePage() {
       </div>
 
       {/* Trial Balance Table */}
-      <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+      <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
         <CardHeader className="pb-3 flex flex-row items-center justify-between">
           <div className="space-y-0.5">
-            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-              <FileCheck2 className="h-4 w-4 text-emerald-500" />
+            <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white flex items-center space-x-2">
+              <FileCheck2 className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>Account Balances</span>
             </CardTitle>
             <p className="text-[11px] text-slate-500">Balances as of {new Date().toLocaleDateString('en-GB')}</p>
@@ -111,7 +110,7 @@ export default async function TrialBalancePage() {
                       {item.code}
                     </Link>
                   </TableCell>
-                  <TableCell className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  <TableCell className="text-xs font-semibold text-[#1C1938] dark:text-white">
                     {item.name}
                   </TableCell>
                   <TableCell>
@@ -119,17 +118,17 @@ export default async function TrialBalancePage() {
                       {item.type}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  <TableCell className="text-right font-mono text-xs font-semibold text-[#1C1938] dark:text-white">
                     {Number(item.netDebit) > 0 ? formatCurrency(item.netDebit) : '-'}
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  <TableCell className="text-right font-mono text-xs font-semibold text-[#1C1938] dark:text-white">
                     {Number(item.netCredit) > 0 ? formatCurrency(item.netCredit) : '-'}
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
             <TableFooter>
-              <TableRow className="bg-slate-100/80 dark:bg-slate-900/80 font-bold border-t-2 border-slate-300 dark:border-slate-700">
+              <TableRow className="bg-slate-100/80 dark:bg-[#131221] font-bold border-t-2 border-slate-300 dark:border-slate-700">
                 <TableCell colSpan={3} className="text-right uppercase text-xs tracking-wider text-slate-600 dark:text-slate-300">
                   Total Trial Balance:
                 </TableCell>
@@ -144,6 +143,6 @@ export default async function TrialBalancePage() {
           </Table>
         </CardContent>
       </Card>
-    </AppShell>
+    </>
   );
 }

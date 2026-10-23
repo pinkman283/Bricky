@@ -61,18 +61,18 @@ export function ContractorSidePanel({
   };
 
   return (
-    <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 overflow-hidden">
+    <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221] overflow-hidden">
       {/* Tabs Header */}
-      <div className="flex border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 p-1.5 gap-1.5">
+      <div className="flex border-b border-[#EDE9FE] dark:border-[#222038] bg-slate-50/50 dark:bg-slate-900/30 p-1.5 gap-1.5">
         <button
           type="button"
           onClick={() => {
             setActiveTab('bill');
             setErrorMessage(null);
           }}
-          className={`flex-1 flex items-center justify-center space-x-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+          className={`flex-1 flex items-center justify-center space-x-1.5 py-2 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer ${
             activeTab === 'bill'
-              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs border border-slate-200/60 dark:border-slate-700/60'
+              ? 'bg-white dark:bg-slate-800 text-[#1C1938] dark:text-white shadow-2xs border border-[#EDE9FE] dark:border-[#222038] dark:border-slate-700/60'
               : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >
@@ -86,27 +86,27 @@ export function ContractorSidePanel({
             setActiveTab('contractor');
             setErrorMessage(null);
           }}
-          className={`flex-1 flex items-center justify-center space-x-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+          className={`flex-1 flex items-center justify-center space-x-1.5 py-2 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer ${
             activeTab === 'contractor'
-              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs border border-slate-200/60 dark:border-slate-700/60'
+              ? 'bg-white dark:bg-slate-800 text-[#1C1938] dark:text-white shadow-2xs border border-[#EDE9FE] dark:border-[#222038] dark:border-slate-700/60'
               : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >
-          <HardHat className="h-3.5 w-3.5 text-emerald-500" />
+          <HardHat className="h-3.5 w-3.5 text-[#7047EB] dark:text-[#7C55F8]" />
           <span>New Contractor</span>
         </button>
       </div>
 
       <CardHeader className="pb-3 pt-4">
-        <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
+        <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white flex items-center space-x-2">
           {activeTab === 'bill' ? (
             <>
-              <FileText className="h-4 w-4 text-emerald-500" />
+              <FileText className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>Add Contractor Bill</span>
             </>
           ) : (
             <>
-              <HardHat className="h-4 w-4 text-emerald-500" />
+              <HardHat className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>Register Contractor</span>
             </>
           )}
@@ -120,7 +120,7 @@ export function ContractorSidePanel({
 
       <CardContent>
         {errorMessage && (
-          <div className="mb-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 px-3 py-2 text-xs text-rose-600 dark:text-rose-400 font-medium">
+          <div className="mb-3.5 rounded-md bg-rose-500/10 border border-rose-500/20 px-3 py-2 text-xs text-rose-600 dark:text-rose-400 font-medium">
             {errorMessage}
           </div>
         )}
@@ -129,7 +129,7 @@ export function ContractorSidePanel({
           /* Contractor Bill Form */
           contractsList.length === 0 ? (
             <div className="py-8 text-center space-y-3">
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
                 <HardHat className="h-5 w-5" />
               </div>
               <div className="space-y-1">
@@ -143,7 +143,7 @@ export function ContractorSidePanel({
               <Button
                 type="button"
                 onClick={() => setActiveTab('contractor')}
-                className="h-8 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium"
+                className="h-8 rounded-md bg-[#7047EB] hover:bg-[#5E35DC] text-white text-xs font-medium"
               >
                 <Plus className="mr-1 h-3.5 w-3.5" />
                 <span>Add Contractor Now</span>
@@ -158,7 +158,7 @@ export function ContractorSidePanel({
                 <select
                   name="contractId"
                   required
-                  className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
+                  className="w-full rounded-md border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-[#7047EB] focus:outline-none focus:ring-2 focus:ring-[#7047EB]/20 dark:border-[#222038] dark:bg-[#131221] dark:text-slate-100"
                 >
                   {contractsList.map((c: any) => (
                     <option key={c.contract.id} value={c.contract.id}>
@@ -224,7 +224,7 @@ export function ContractorSidePanel({
               <Button
                 type="submit"
                 disabled={isPending}
-                className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold shadow-md shadow-emerald-600/20 text-xs mt-2 cursor-pointer"
+                className="w-full h-10 rounded-md bg-[#7047EB] hover:bg-[#5E35DC] text-white font-semibold shadow-md shadow-xs text-xs mt-2 cursor-pointer"
               >
                 {isPending ? (
                   <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
@@ -275,7 +275,7 @@ export function ContractorSidePanel({
                   name="trade"
                   value={selectedTrade}
                   onChange={(e) => setSelectedTrade(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white/80 px-2.5 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
+                  className="w-full rounded-md border border-slate-200 bg-white/80 px-2.5 py-2 text-xs text-slate-900 shadow-2xs focus:border-[#7047EB] focus:outline-none focus:ring-2 focus:ring-[#7047EB]/20 dark:border-[#222038] dark:bg-[#131221] dark:text-slate-100"
                 >
                   <option value="civil">Civil</option>
                   <option value="electrical">Electrical</option>
@@ -314,14 +314,14 @@ export function ContractorSidePanel({
 
             {/* Optional Initial Contract */}
             {projectsList.length > 0 && (
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50 space-y-2.5">
+              <div className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-slate-50/70 p-3 dark:border-[#222038] dark:bg-[#161426] space-y-2.5">
                 <label className="flex items-center space-x-2 cursor-pointer">
                   <input
                     type="checkbox"
                     name="createContract"
                     checked={withContract}
                     onChange={(e) => setWithContract(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                    className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-[#7047EB] cursor-pointer"
                   />
                   <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-200">
                     Create contract agreement for project
@@ -329,10 +329,10 @@ export function ContractorSidePanel({
                 </label>
 
                 {withContract && (
-                  <div className="space-y-2 pt-1 border-t border-slate-200/60 dark:border-slate-800">
+                  <div className="space-y-2 pt-1 border-t border-[#EDE9FE] dark:border-[#222038]">
                     <select
                       name="projectId"
-                      className="w-full h-8 rounded-lg border border-slate-200 bg-white px-2 text-[11px] text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+                      className="w-full h-8 rounded-md border border-slate-200 bg-white px-2 text-[11px] text-slate-900 dark:border-[#222038] dark:bg-slate-900 dark:text-slate-100"
                     >
                       {projectsList.map((p: any) => (
                         <option key={p.id} value={p.id}>
@@ -344,7 +344,7 @@ export function ContractorSidePanel({
                     <Input
                       name="contractTitle"
                       defaultValue={`${selectedTrade.toUpperCase()} Subcontract Agreement`}
-                      className="text-[11px] h-8 rounded-lg"
+                      className="text-[11px] h-8 rounded-md"
                     />
 
                     <div className="grid grid-cols-2 gap-2">
@@ -354,7 +354,7 @@ export function ContractorSidePanel({
                         step="0.01"
                         placeholder="Agreed ৳"
                         defaultValue="500000"
-                        className="text-[11px] font-mono h-8 rounded-lg"
+                        className="text-[11px] font-mono h-8 rounded-md"
                       />
                       <Input
                         name="retentionPercent"
@@ -362,7 +362,7 @@ export function ContractorSidePanel({
                         step="0.01"
                         placeholder="Retention %"
                         defaultValue="5.00"
-                        className="text-[11px] font-mono h-8 rounded-lg"
+                        className="text-[11px] font-mono h-8 rounded-md"
                       />
                     </div>
                   </div>
@@ -373,7 +373,7 @@ export function ContractorSidePanel({
             <Button
               type="submit"
               disabled={isPending}
-              className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold shadow-md shadow-emerald-600/20 text-xs mt-2 cursor-pointer"
+              className="w-full h-10 rounded-md bg-[#7047EB] hover:bg-[#5E35DC] text-white font-semibold shadow-md shadow-xs text-xs mt-2 cursor-pointer"
             >
               {isPending ? (
                 <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />

@@ -87,9 +87,9 @@ export function ManageCategoriesModal({
         type="button"
         variant="outline"
         onClick={() => setIsOpen(true)}
-        className="rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800 transition-all cursor-pointer"
+        className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/80 px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-[#222038] dark:bg-[#131221] dark:text-slate-300 dark:hover:bg-slate-800 transition-all cursor-pointer"
       >
-        <Tag className="mr-1.5 h-3.5 w-3.5 text-emerald-500" />
+        <Tag className="mr-1.5 h-3.5 w-3.5 text-[#7047EB] dark:text-[#7C55F8]" />
         <span>Manage Categories</span>
       </Button>
 
@@ -111,16 +111,16 @@ export function ManageCategoriesModal({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="relative w-full max-w-lg rounded-3xl border border-slate-200/90 bg-white/98 p-6 shadow-2xl shadow-slate-950/20 backdrop-blur-2xl dark:border-white/10 dark:bg-[#0e111a]/98 z-10 my-8"
+              className="relative w-full max-w-lg rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/98 p-6 shadow-2xl shadow-slate-950/20 backdrop-blur-2xl dark:border-[#222038] dark:bg-[#131221] z-10 my-8"
             >
               {/* Header */}
-              <div className="flex items-start justify-between pb-4 border-b border-slate-100 dark:border-white/[0.06]">
+              <div className="flex items-start justify-between pb-4 border-b border-[#EDE9FE] dark:border-[#201E35]">
                 <div className="space-y-0.5">
                   <div className="flex items-center space-x-2">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#7047EB]/10 text-[#7047EB] dark:bg-[#7047EB]/20 dark:text-purple-300">
                       <Tag className="h-4 w-4" />
                     </div>
-                    <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                    <h2 className="text-base font-bold text-[#1C1938] dark:text-white">
                       Supplier Categories
                     </h2>
                   </div>
@@ -132,7 +132,7 @@ export function ManageCategoriesModal({
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="rounded-xl p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="rounded-md p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
                   aria-label="Close dialog"
                 >
                   <X className="h-4 w-4" />
@@ -140,7 +140,7 @@ export function ManageCategoriesModal({
               </div>
 
               {errorMessage && (
-                <div className="mt-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 px-3.5 py-2 text-xs text-rose-600 dark:text-rose-400 font-medium">
+                <div className="mt-3.5 rounded-md bg-rose-500/10 border border-rose-500/20 px-3.5 py-2 text-xs text-rose-600 dark:text-rose-400 font-medium">
                   {errorMessage}
                 </div>
               )}
@@ -151,12 +151,12 @@ export function ManageCategoriesModal({
                   value={newCatName}
                   onChange={(e) => setNewCatName(e.target.value)}
                   placeholder="New category name (e.g. Glass & Aluminum)"
-                  className="text-xs h-9 rounded-xl flex-1"
+                  className="text-xs h-9 rounded-md flex-1"
                 />
                 <Button
                   type="submit"
                   disabled={isPending || !newCatName.trim()}
-                  className="h-9 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/20 shrink-0 cursor-pointer"
+                  className="h-9 px-4 rounded-md bg-[#7047EB] hover:bg-[#5E35DC] text-white text-xs font-semibold shadow-md shadow-xs shrink-0 cursor-pointer"
                 >
                   {isPending ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
@@ -175,7 +175,7 @@ export function ManageCategoriesModal({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search categories..."
-                    className="pl-8 text-xs h-8 rounded-xl bg-slate-50/70 dark:bg-slate-900/50"
+                    className="pl-8 text-xs h-8 rounded-md bg-slate-50/70 dark:bg-[#161426]"
                   />
                 </div>
               </div>
@@ -192,14 +192,14 @@ export function ManageCategoriesModal({
                     return (
                       <div
                         key={cat.value}
-                        className="flex items-center justify-between py-2 px-2 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 rounded-xl transition-colors group"
+                        className="flex items-center justify-between py-2 px-2 hover:bg-[#FBFBFF] dark:bg-[#161426] dark:hover:bg-slate-800/40 rounded-md transition-colors group"
                       >
                         <div className="flex items-center space-x-2">
                           <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
                             {cat.label}
                           </span>
                           {cat.isCustom ? (
-                            <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-mono font-medium text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-mono font-medium text-emerald-600 dark:text-emerald-400 border border-[#7047EB]/20">
                               Custom
                             </span>
                           ) : (
@@ -220,7 +220,7 @@ export function ManageCategoriesModal({
                               onClick={() => handleDelete(cat.value, cat.label)}
                               disabled={isPending}
                               title="Delete custom category"
-                              className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1 rounded-lg transition-colors cursor-pointer"
+                              className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1 rounded-md transition-colors cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -233,7 +233,7 @@ export function ManageCategoriesModal({
               </div>
 
               {/* Footer */}
-              <div className="flex items-center justify-between pt-4 mt-2 border-t border-slate-100 dark:border-white/[0.06]">
+              <div className="flex items-center justify-between pt-4 mt-2 border-t border-[#EDE9FE] dark:border-[#201E35]">
                 <p className="text-[11px] text-slate-400">
                   {categories.length} total categories registered
                 </p>
@@ -241,7 +241,7 @@ export function ManageCategoriesModal({
                   type="button"
                   variant="outline"
                   onClick={() => setIsOpen(false)}
-                  className="h-8 px-4 text-xs font-medium rounded-xl cursor-pointer"
+                  className="h-8 px-4 text-xs font-medium rounded-md cursor-pointer"
                 >
                   Done
                 </Button>

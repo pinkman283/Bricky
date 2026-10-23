@@ -1,6 +1,5 @@
 import React from 'react';
 import Link from 'next/link';
-import { AppShell } from '@/components/layout/app-shell';
 import { InventoryRepository } from '@/lib/db/repositories/inventory-repository';
 import { getActiveProject } from '@/lib/project/active-project';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -25,7 +24,7 @@ const getCategoryColor = (category?: string) => {
       return 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/20';
     case 'aggregates':
     case 'sand':
-      return 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+      return 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-[#7047EB]/20';
     case 'electrical':
     case 'plumbing':
       return 'text-indigo-700 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20';
@@ -76,14 +75,14 @@ export default async function InventoryPage() {
   ]);
 
   return (
-    <AppShell>
+    <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <h1 className="text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white">
               Inventory
             </h1>
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center rounded bg-[#7047EB]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#7047EB] dark:bg-[#7047EB]/20 dark:text-purple-300 border border-[#EDE9FE] dark:border-[#262442]">
               Stock Status
             </span>
           </div>
@@ -97,7 +96,7 @@ export default async function InventoryPage() {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <Package className="h-4 w-4 text-emerald-500" />
+            <Package className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Core Material Standards
             </h2>
@@ -115,13 +114,13 @@ export default async function InventoryPage() {
           {materialsList.slice(0, 4).map((mat) => (
             <Card
               key={mat.id}
-              className="group relative rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-500/30 dark:border-white/[0.08] dark:bg-[#11131b]/95 dark:hover:border-emerald-500/30 flex flex-col justify-between"
+              className="group relative rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-4 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-[#7047EB]/30 dark:border-[#222038] dark:bg-[#131221] dark:hover:border-[#7047EB]/30 flex flex-col justify-between"
             >
               <div>
                 {/* Top Row: Code, Category, Unit */}
                 <div className="flex items-center justify-between gap-2 pb-2">
                   <div className="flex items-center space-x-1.5 min-w-0">
-                    <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 shrink-0">
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200 border border-[#EDE9FE] dark:border-[#222038] dark:border-slate-700/80 shrink-0">
                       {mat.code}
                     </span>
                     <span
@@ -133,7 +132,7 @@ export default async function InventoryPage() {
                       {mat.category}
                     </span>
                   </div>
-                  <span className="rounded-lg bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                  <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 border border-[#7047EB]/20 shrink-0">
                     {mat.unitOfMeasure}
                   </span>
                 </div>
@@ -142,7 +141,7 @@ export default async function InventoryPage() {
                 <div className="pt-1">
                   <h3
                     title={mat.name}
-                    className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2 min-h-[2.5rem] group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors"
+                    className="text-sm font-bold text-[#1C1938] dark:text-white leading-snug line-clamp-2 min-h-[2.5rem] group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors"
                   >
                     {mat.name}
                   </h3>
@@ -150,13 +149,13 @@ export default async function InventoryPage() {
               </div>
 
               {/* Metrics Section: High Contrast, Structured, Beautiful */}
-              <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-white/[0.06] space-y-2">
+              <div className="mt-3.5 pt-3 border-t border-[#EDE9FE] dark:border-[#201E35] space-y-2">
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     Standard Cost
                   </span>
                   <div className="text-right">
-                    <span className="font-mono text-sm font-bold text-slate-900 dark:text-slate-100">
+                    <span className="font-mono text-sm font-bold text-[#1C1938] dark:text-white">
                       {formatCurrency(mat.standardCost)}
                     </span>
                     <span className="text-[11px] font-normal text-slate-400 dark:text-slate-500 ml-1">
@@ -181,11 +180,11 @@ export default async function InventoryPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Movements History (2 cols) */}
-        <Card className="lg:col-span-2 rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+        <Card className="lg:col-span-2 rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
           <CardHeader className="pb-3 flex flex-row items-center justify-between">
             <div className="space-y-0.5">
-              <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-                <Boxes className="h-4 w-4 text-emerald-500" />
+              <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white flex items-center space-x-2">
+                <Boxes className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
                 <span>Stock Movements</span>
               </CardTitle>
               <p className="text-[11px] text-slate-500">History of materials received and used on site</p>
@@ -217,7 +216,7 @@ export default async function InventoryPage() {
                 ) : (
                   (movementsList as any[]).map((row: any) => (
                     <TableRow key={row.movement.id} className="group">
-                      <TableCell className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <TableCell className="font-mono text-xs font-semibold text-[#1C1938] dark:text-white">
                         <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px]">
                           {row.movement.movementNumber}
                         </span>
@@ -225,7 +224,7 @@ export default async function InventoryPage() {
                       <TableCell className="text-xs text-slate-500">
                         {formatDate(row.movement.movementDate)}
                       </TableCell>
-                      <TableCell className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <TableCell className="text-xs font-semibold text-[#1C1938] dark:text-white">
                         {row.material.name}
                       </TableCell>
                       <TableCell>
@@ -243,13 +242,13 @@ export default async function InventoryPage() {
                           {row.movement.movementType}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <TableCell className="text-right font-mono text-xs font-semibold text-[#1C1938] dark:text-white">
                         {Number(row.movement.quantity).toLocaleString()} {row.material.unitOfMeasure}
                       </TableCell>
                       <TableCell className="text-right font-mono text-xs text-slate-500">
                         {formatCurrency(row.movement.unitCost)}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
+                      <TableCell className="text-right font-mono text-xs font-bold text-[#1C1938] dark:text-white">
                         {formatCurrency(row.movement.totalCost)}
                       </TableCell>
                     </TableRow>
@@ -261,10 +260,10 @@ export default async function InventoryPage() {
         </Card>
 
         {/* Record Movement Form (1 col) */}
-        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-              <Plus className="h-4 w-4 text-emerald-500" />
+            <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white flex items-center space-x-2">
+              <Plus className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>Log Movement</span>
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
@@ -282,7 +281,7 @@ export default async function InventoryPage() {
                 <select
                   name="materialId"
                   required
-                  className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
+                  className="w-full rounded-md border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-[#7047EB] focus:outline-none focus:ring-2 focus:ring-[#7047EB]/20 dark:border-[#222038] dark:bg-[#131221] dark:text-slate-100"
                 >
                   {materialsList.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -298,7 +297,7 @@ export default async function InventoryPage() {
                 </label>
                 <select
                   name="movementType"
-                  className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
+                  className="w-full rounded-md border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-[#7047EB] focus:outline-none focus:ring-2 focus:ring-[#7047EB]/20 dark:border-[#222038] dark:bg-[#131221] dark:text-slate-100"
                 >
                   <option value="receipt">Received (Stock In)</option>
                   <option value="consumption">Used on Site (Stock Out)</option>
@@ -349,7 +348,7 @@ export default async function InventoryPage() {
 
               <Button
                 type="submit"
-                className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold shadow-md shadow-emerald-600/20 text-xs mt-2"
+                className="w-full h-10 rounded-md bg-[#7047EB] hover:bg-[#5E35DC] text-white font-semibold shadow-md shadow-xs text-xs mt-2"
               >
                 <Plus className="mr-1.5 h-4 w-4" />
                 <span>Save Stock Movement</span>
@@ -358,6 +357,6 @@ export default async function InventoryPage() {
           </CardContent>
         </Card>
       </div>
-    </AppShell>
+    </>
   );
 }

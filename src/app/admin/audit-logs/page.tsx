@@ -1,5 +1,4 @@
 import React from 'react';
-import { AppShell } from '@/components/layout/app-shell';
 import { AuthService } from '@/lib/auth/auth-service';
 import { AuditLogRepository } from '@/lib/db/repositories/audit-repository';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -15,15 +14,15 @@ export default async function AuditLogsPage() {
   const logs = await AuditLogRepository.findAll(100);
 
   return (
-    <AppShell>
+    <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2.5">
-              <History className="h-6 w-6 text-emerald-500" />
+            <h1 className="text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white flex items-center space-x-2.5">
+              <History className="h-6 w-6 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>Audit Logs</span>
             </h1>
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center rounded bg-[#7047EB]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#7047EB] dark:bg-[#7047EB]/20 dark:text-purple-300 border border-[#EDE9FE] dark:border-[#262442]">
               Activity History
             </span>
           </div>
@@ -33,10 +32,10 @@ export default async function AuditLogsPage() {
         </div>
       </div>
 
-      <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
-        <CardHeader className="pb-3 flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
+      <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
+        <CardHeader className="pb-3 flex flex-row items-center justify-between border-b border-[#EDE9FE] dark:border-[#222038]">
           <div className="space-y-0.5">
-            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white">
               Recent Activity
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
@@ -72,7 +71,7 @@ export default async function AuditLogsPage() {
                     <TableCell className="font-mono text-xs text-slate-500">
                       {new Date(log.createdAt).toLocaleString('en-GB')}
                     </TableCell>
-                    <TableCell className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    <TableCell className="text-xs font-semibold text-[#1C1938] dark:text-white">
                       {log.userEmail || 'System Process'}
                     </TableCell>
                     <TableCell>
@@ -96,6 +95,6 @@ export default async function AuditLogsPage() {
           </Table>
         </CardContent>
       </Card>
-    </AppShell>
+    </>
   );
 }

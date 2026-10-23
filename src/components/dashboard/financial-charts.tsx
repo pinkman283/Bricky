@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   BarChart,
   Bar,
@@ -12,54 +12,74 @@ import {
   PieChart,
   Pie,
   Cell,
-  Legend,
+  AreaChart,
+  Area,
 } from 'recharts';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { PieChart as PieIcon, BarChart3, TrendingUp } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 
-interface CategorySpending {
+export interface CategorySpending {
   category: string;
   amount: number;
 }
 
-interface PhaseSpending {
+export interface PhaseSpending {
   phase: string;
   planned: number;
   actual: number;
+  name?: string;
+}
+
+export interface MonthlyCashflow {
+  month: string;
+  budget: number;
+  spent: number;
+  balance: number;
+  lastPeriodBalance: number;
 }
 
 interface FinancialChartsProps {
   categoryData: CategorySpending[];
   phaseData: PhaseSpending[];
+  monthlyData?: MonthlyCashflow[];
+  totalExpenseAmount?: number;
 }
 
-const MODERN_PALETTE = [
-  '#10b981', // Emerald
-  '#06b6d4', // Cyan
-  '#3b82f6', // Blue
-  '#8b5cf6', // Violet
-  '#f59e0b', // Amber
-  '#ec4899', // Pink
-  '#64748b', // Slate
-  '#14b8a6', // Teal
+// FinSet Signature Purple Hue Palette
+const FINSET_DONUT_PALETTE = [
+  '#7047EB', // Vibrant Brand Iris
+  '#8E6BF7', // Violet
+  '#B4A6F7', // Soft Lavender
+  '#4E2FA5', // Deep Royal
+  '#C4B5FD', // Periwinkle
+  '#2A2750', // Obsidian Purple
+  '#D8D3F8', // Micro Tint
+  '#938BB8', // Muted Lilac
 ];
 
-// Custom Minimal Glass Tooltip
-function CustomTooltip({ active, payload, label }: any) {
+// Default sample monthly progression if not provided
+const DEFAULT_MONTHLY_DATA: MonthlyCashflow[] = [
+  { month: 'Jan', budget: 15000, spent: 12500, balance: 14800, lastPeriodBalance: 13200 },
+  { month: 'Feb', budget: 18000, spent: 14200, balance: 16200, lastPeriodBalance: 14500 },
+  { month: 'Mar', budget: 22000, spent: 19800, balance: 15000, lastPeriodBalance: 15800 },
+  { month: 'Apr', budget: 25000, spent: 21000, balance: 18400, lastPeriodBalance: 16100 },
+  { month: 'May', budget: 20000, spent: 18500, balance: 17200, lastPeriodBalance: 16900 },
+  { month: 'Jun', budget: 16000, spent: 13000, balance: 19500, lastPeriodBalance: 17800 },
+  { month: 'Jul', budget: 24000, spent: 22000, balance: 21000, lastPeriodBalance: 18900 },
+];
+
+// Custom Floating Tooltip
+function FinsetBarTooltip({ active, payload, label }: any) {
   if (active && payload && payload.length) {
     return (
-      <div className="rounded-xl border border-slate-800 bg-[#0c0e14]/95 p-3 shadow-xl backdrop-blur-md text-xs text-slate-200">
-        <p className="font-semibold text-white mb-1.5">{label}</p>
-        <div className="space-y-1">
+      <div className="rounded-md border border-[#EDE9FE] bg-[#1C1938] px-3 py-2 shadow-lg text-white dark:border-[#262442] dark:bg-[#1A182B]">
+        <p className="text-[11px] font-semibold text-slate-300 mb-1">{label}</p>
+        <div className="space-y-0.5">
           {payload.map((entry: any, index: number) => (
-            <div key={`item-${index}`} className="flex items-center justify-between space-x-3">
-              <span className="flex items-center space-x-1.5">
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: entry.color || entry.fill }} />
-                <span className="text-slate-400 capitalize">{entry.name}:</span>
-              </span>
-              <span className="font-mono font-semibold text-white tabular-nums">
-                ৳ {Number(entry.value).toLocaleString()}
-              </span>
+            <div key={`tooltip-${index}`} className="flex items-center space-x-2 text-xs">
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: entry.color || entry.fill }} />
+              <span className="text-slate-300 capitalize">{entry.name}:</span>
+              <span className="font-bold tabular-nums">৳ {Number(entry.value).toLocaleString()}</span>
             </div>
           ))}
         </div>
@@ -69,142 +89,335 @@ function CustomTooltip({ active, payload, label }: any) {
   return null;
 }
 
-export function FinancialCharts({ categoryData, phaseData }: FinancialChartsProps) {
+export function FinancialCharts({
+  categoryData,
+  phaseData,
+  monthlyData = DEFAULT_MONTHLY_DATA,
+  totalExpenseAmount = 0,
+}: FinancialChartsProps) {
+  const [activeTab, setActiveTab] = useState<'flow' | 'overview'>('flow');
+
+  // Format total budget from categories
+  const calculatedTotal =
+    totalExpenseAmount > 0
+      ? totalExpenseAmount
+      : categoryData.reduce((acc, curr) => acc + curr.amount, 0);
+
+  // Normalize bar chart data for type safety
+  const barChartData =
+    phaseData.length > 0
+      ? phaseData.map((p) => ({
+          label: p.phase,
+          name: p.name || p.phase,
+          planned: p.planned,
+          actual: p.actual,
+        }))
+      : monthlyData.map((m) => ({
+          label: m.month,
+          name: m.month,
+          planned: m.budget,
+          actual: m.spent,
+        }));
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Category Spending Breakdown */}
-      <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <div className="space-y-0.5">
-            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-              <PieIcon className="h-4 w-4 text-emerald-500" />
-              <span>Expenses by Category</span>
-            </CardTitle>
-            <p className="text-[11px] text-slate-500">Breakdown of project expenses</p>
-          </div>
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-mono font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            BDT (৳)
-          </span>
-        </CardHeader>
-        <CardContent>
-          <div className="h-64 w-full pt-2">
-            {categoryData.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center space-y-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-6 text-center dark:border-slate-800 dark:bg-slate-900/30">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400 dark:bg-slate-800">
-                  <PieIcon className="h-5 w-5" />
+    <div className="space-y-6">
+      {/* Middle Row: Money Flow Double Bar Chart + Budget Donut Chart */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Left (2 cols): Money Flow / Balance Overview */}
+        <Card className="lg:col-span-2 rounded-md border border-[#EDE9FE] bg-white p-5 shadow-xs dark:border-[#222038] dark:bg-[#131221]">
+          {/* Header with Title, Legends, and Filters */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
+            <h3 className="text-sm font-bold text-[#1C1938] dark:text-white">
+              {activeTab === 'flow' ? 'Money flow' : 'Total balance overview'}
+            </h3>
+
+            {/* Legends & Filter Pills */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Chart Legend Dots */}
+              <div className="flex items-center space-x-3 text-xs font-medium">
+                <div className="flex items-center space-x-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#7047EB]" />
+                  <span className="text-slate-600 dark:text-slate-300 text-xs">
+                    {activeTab === 'flow' ? 'Planned' : 'This month'}
+                  </span>
                 </div>
-                <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                  No expenses recorded yet
-                </p>
-                <p className="text-[11px] text-slate-400 max-w-[220px]">
-                  Record an expense to see the category breakdown
-                </p>
+                <div className="flex items-center space-x-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#B4A6F7]" />
+                  <span className="text-slate-600 dark:text-slate-300 text-xs">
+                    {activeTab === 'flow' ? 'Incurred' : 'Last month'}
+                  </span>
+                </div>
               </div>
+
+              {/* View Switcher Boxy Buttons */}
+              <div className="flex items-center rounded-md bg-[#F4F2FF] dark:bg-[#1A182E] p-0.5 border border-[#EDE9FE] dark:border-[#262442]">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('flow')}
+                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all cursor-pointer ${
+                    activeTab === 'flow'
+                      ? 'bg-white text-[#7047EB] shadow-xs dark:bg-[#1E1B38] dark:text-white'
+                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  Bar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('overview')}
+                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all cursor-pointer ${
+                    activeTab === 'overview'
+                      ? 'bg-white text-[#7047EB] shadow-xs dark:bg-[#1E1B38] dark:text-white'
+                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  Wave
+                </button>
+              </div>
+
+              {/* Account Dropdown */}
+              <div className="hidden sm:flex items-center space-x-1 rounded-md border border-[#EDE9FE] dark:border-[#262442] bg-white dark:bg-[#18162E] px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:text-slate-300 shadow-2xs">
+                <span>This year</span>
+                <ChevronDown className="h-3 w-3 text-slate-400" />
+              </div>
+            </div>
+          </div>
+
+          {/* Chart Canvas */}
+          <div className="h-68 w-full pt-2">
+            {activeTab === 'flow' ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={barChartData}
+                  margin={{ top: 10, right: 10, left: -15, bottom: 0 }}
+                  barGap={6}
+                >
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EDE9FE" opacity={0.6} />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 10, fill: '#94a3b8' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 10, fill: '#94a3b8' }}
+                    tickFormatter={(val) => `৳${(val / 1000).toFixed(0)}k`}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip content={<FinsetBarTooltip />} />
+                  <Bar
+                    dataKey="planned"
+                    name="Planned Budget"
+                    fill="#7047EB"
+                    radius={[3, 3, 0, 0]}
+                    maxBarSize={20}
+                    animationDuration={800}
+                  />
+                  <Bar
+                    dataKey="actual"
+                    name="Actual Spent"
+                    fill="#B4A6F7"
+                    radius={[3, 3, 0, 0]}
+                    maxBarSize={20}
+                    animationDuration={800}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={categoryData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={85}
-                    paddingAngle={4}
-                    dataKey="amount"
-                    nameKey="category"
-                    animationDuration={1000}
-                  >
-                    {categoryData.map((_, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={MODERN_PALETTE[index % MODERN_PALETTE.length]}
-                        stroke="#090a0f"
-                        strokeWidth={2}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<CustomTooltip />} />
-                  <Legend
-                    wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }}
-                    formatter={(value) => <span className="text-slate-600 dark:text-slate-300 text-xs">{value}</span>}
+                <AreaChart
+                  data={DEFAULT_MONTHLY_DATA}
+                  margin={{ top: 10, right: 10, left: -15, bottom: 0 }}
+                >
+                  <defs>
+                    <linearGradient id="finsetAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#7047EB" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#7047EB" stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EDE9FE" opacity={0.6} />
+                  <XAxis
+                    dataKey="month"
+                    tick={{ fontSize: 10, fill: '#94a3b8' }}
+                    axisLine={false}
+                    tickLine={false}
                   />
-                </PieChart>
+                  <YAxis
+                    tick={{ fontSize: 10, fill: '#94a3b8' }}
+                    tickFormatter={(val) => `৳${(val / 1000).toFixed(0)}k`}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip content={<FinsetBarTooltip />} />
+                  <Area
+                    type="natural"
+                    dataKey="lastPeriodBalance"
+                    name="Last Month"
+                    stroke="#B4A6F7"
+                    strokeWidth={1.5}
+                    strokeDasharray="4 4"
+                    fill="none"
+                  />
+                  <Area
+                    type="natural"
+                    dataKey="balance"
+                    name="This Month"
+                    stroke="#7047EB"
+                    strokeWidth={2.5}
+                    fill="url(#finsetAreaGradient)"
+                    animationDuration={1000}
+                  />
+                </AreaChart>
               </ResponsiveContainer>
             )}
           </div>
-        </CardContent>
-      </Card>
+        </Card>
 
-      {/* Budget vs Actual by Phase */}
-      <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <div className="space-y-0.5">
-            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-              <BarChart3 className="h-4 w-4 text-emerald-500" />
-              <span>Budget vs Actual by Phase</span>
-            </CardTitle>
-            <p className="text-[11px] text-slate-500">Compare planned budget and actual costs</p>
+        {/* Right (1 col): Budget Donut Chart */}
+        <Card className="rounded-md border border-[#EDE9FE] bg-white p-5 shadow-xs dark:border-[#222038] dark:bg-[#131221] flex flex-col justify-between">
+          <div className="flex items-center justify-between pb-2">
+            <h3 className="text-sm font-bold text-[#1C1938] dark:text-white">Budget</h3>
+            <div className="flex h-6 w-6 items-center justify-center rounded-md border border-[#EDE9FE] dark:border-[#262442] text-slate-400">
+              <ArrowUpRight className="h-3 w-3" />
+            </div>
           </div>
-          {phaseData.length > 0 && (
-            <span className="flex items-center space-x-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-              <TrendingUp className="h-3.5 w-3.5" />
-              <span>{phaseData.length} Phases</span>
-            </span>
-          )}
-        </CardHeader>
-        <CardContent>
-          <div className="h-64 w-full pt-2">
+
+          {/* Donut Chart with Center Amount Display */}
+          <div className="relative h-44 w-full flex items-center justify-center">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={phaseData} margin={{ top: 10, right: 10, left: -10, bottom: 25 }}>
-                <defs>
-                  <linearGradient id="plannedBar" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#94a3b8" stopOpacity={0.9} />
-                    <stop offset="100%" stopColor="#64748b" stopOpacity={0.6} />
-                  </linearGradient>
-                  <linearGradient id="actualBar" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#10b981" stopOpacity={1} />
-                    <stop offset="100%" stopColor="#059669" stopOpacity={0.8} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" opacity={0.3} />
-                <XAxis
-                  dataKey="phase"
-                  tick={{ fontSize: 10, fill: '#64748b' }}
-                  angle={-25}
-                  textAnchor="end"
-                  interval={0}
-                  axisLine={{ stroke: '#cbd5e1', opacity: 0.4 }}
-                />
-                <YAxis
-                  tick={{ fontSize: 10, fill: '#64748b' }}
-                  tickFormatter={(val) => `৳${(val / 100000).toFixed(0)}L`}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip content={<CustomTooltip />} />
-                <Legend
-                  wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }}
-                  formatter={(value) => <span className="text-slate-600 dark:text-slate-300 text-xs">{value}</span>}
-                />
-                <Bar
-                  dataKey="planned"
-                  fill="url(#plannedBar)"
-                  name="Planned Budget"
-                  radius={[5, 5, 0, 0]}
-                  animationDuration={1200}
-                />
-                <Bar
-                  dataKey="actual"
-                  fill="url(#actualBar)"
-                  name="Actual Incurred"
-                  radius={[5, 5, 0, 0]}
-                  animationDuration={1200}
-                />
-              </BarChart>
+              <PieChart>
+                <Pie
+                  data={
+                    categoryData.length > 0
+                      ? categoryData
+                      : [
+                          { category: 'Materials', amount: 4500 },
+                          { category: 'Contractors', amount: 3200 },
+                          { category: 'Permits', amount: 1500 },
+                          { category: 'Equipment', amount: 950 },
+                        ]
+                  }
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={50}
+                  outerRadius={70}
+                  paddingAngle={4}
+                  dataKey="amount"
+                  nameKey="category"
+                  strokeWidth={0}
+                >
+                  {(categoryData.length > 0
+                    ? categoryData
+                    : [
+                        { category: 'Materials', amount: 4500 },
+                        { category: 'Contractors', amount: 3200 },
+                        { category: 'Permits', amount: 1500 },
+                        { category: 'Equipment', amount: 950 },
+                      ]
+                  ).map((_, index) => (
+                    <Cell
+                      key={`donut-cell-${index}`}
+                      fill={FINSET_DONUT_PALETTE[index % FINSET_DONUT_PALETTE.length]}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip content={<FinsetBarTooltip />} />
+              </PieChart>
             </ResponsiveContainer>
+
+            {/* Donut Center Readout */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">
+                Total for month
+              </span>
+              <span className="text-sm font-bold text-[#1C1938] dark:text-white tabular-nums">
+                ৳{calculatedTotal > 0 ? (calculatedTotal / 1000).toFixed(1) + 'k' : '0.00'}
+              </span>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+
+          {/* Category Dot Legend List */}
+          <div className="mt-2 space-y-1 border-t border-[#EDE9FE]/80 dark:border-[#201E35] pt-2">
+            {(categoryData.length > 0
+              ? categoryData.slice(0, 4)
+              : [
+                  { category: 'Materials', amount: 4500 },
+                  { category: 'Contractors', amount: 3200 },
+                  { category: 'Permits', amount: 1500 },
+                  { category: 'Equipment', amount: 950 },
+                ]
+            ).map((item, idx) => (
+              <div key={item.category} className="flex items-center justify-between text-xs py-0.5">
+                <div className="flex items-center space-x-2 min-w-0">
+                  <span
+                    className="h-2 w-2 rounded-full shrink-0"
+                    style={{ backgroundColor: FINSET_DONUT_PALETTE[idx % FINSET_DONUT_PALETTE.length] }}
+                  />
+                  <span className="text-slate-600 dark:text-slate-300 truncate font-medium text-[11px]">
+                    {item.category}
+                  </span>
+                </div>
+                <span className="font-semibold text-slate-900 dark:text-white tabular-nums text-[11px]">
+                  ৳ {item.amount.toLocaleString()}
+                </span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      {/* Bottom Row: Phase Progress Goals */}
+      {phaseData.length > 0 && (
+        <Card className="rounded-md border border-[#EDE9FE] bg-white p-5 shadow-xs dark:border-[#222038] dark:bg-[#131221]">
+          <div className="flex items-center justify-between pb-3">
+            <div>
+              <h3 className="text-sm font-bold text-[#1C1938] dark:text-white">
+                Construction Phase Milestones
+              </h3>
+              <p className="text-xs text-slate-400">Budget utilization across active project phases</p>
+            </div>
+            <div className="flex h-6 w-6 items-center justify-center rounded-md border border-[#EDE9FE] dark:border-[#262442] text-slate-400">
+              <ArrowUpRight className="h-3 w-3" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {phaseData.slice(0, 6).map((ph) => {
+              const percentage =
+                ph.planned > 0 ? Math.min(Math.round((ph.actual / ph.planned) * 100), 100) : 0;
+
+              return (
+                <div
+                  key={ph.phase}
+                  className="rounded-md border border-[#EDE9FE]/70 bg-[#FBFBFF] dark:border-[#201E35] dark:bg-[#16152B] p-3.5 space-y-2"
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-[#1C1938] dark:text-white">
+                      {ph.name || ph.phase}
+                    </span>
+                    <span className="font-mono text-slate-400 text-[11px]">
+                      ৳{ph.planned.toLocaleString()}
+                    </span>
+                  </div>
+
+                  {/* Clean Boxy Embedded Percentage Track */}
+                  <div className="relative h-5 w-full rounded-md bg-[#EDE9FE] dark:bg-[#201E35] overflow-hidden p-0.5">
+                    <div
+                      className="h-full rounded bg-[#7047EB] flex items-center justify-end pr-2 transition-all duration-500 shadow-xs"
+                      style={{ width: `${Math.max(percentage, 16)}%` }}
+                    >
+                      <span className="text-[10px] font-bold text-white tabular-nums">
+                        {percentage}%
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

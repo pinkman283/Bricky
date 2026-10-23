@@ -1,5 +1,4 @@
 import React from 'react';
-import { AppShell } from '@/components/layout/app-shell';
 import { ProjectRepository } from '@/lib/db/repositories/project-repository';
 import { ExpenseRepository } from '@/lib/db/repositories/expense-repository';
 import { SupplierRepository } from '@/lib/db/repositories/supplier-repository';
@@ -7,43 +6,44 @@ import { ContractorRepository } from '@/lib/db/repositories/contractor-repositor
 import { PurchaseRepository } from '@/lib/db/repositories/purchase-repository';
 import { PaymentRepository } from '@/lib/db/repositories/payment-repository';
 import { AccountingRepository } from '@/lib/db/repositories/accounting-repository';
+import { AuthService } from '@/lib/auth/auth-service';
 import { getActiveProject } from '@/lib/project/active-project';
 import { StatCard } from '@/components/ui/stat-card';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { FinancialCharts } from '@/components/dashboard/financial-charts';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { Money } from '@/lib/accounting/decimal-math';
 import {
-  Wallet,
-  TrendingDown,
-  Building,
-  AlertCircle,
-  FileCheck,
-  CheckCircle2,
-  Clock,
+  Calendar,
+  Plus,
+  ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Plus,
-  ShieldCheck,
-  ArrowRight,
-  Layers,
 } from 'lucide-react';
 import Link from 'next/link';
 
 export default async function DashboardPage() {
-  const [projectData, expensesList, suppliersList, contractorsList, purchaseOrdersList, recentPayments, journalEntriesList] =
-    await Promise.all([
-      getActiveProject(),
-      ExpenseRepository.findAll(),
-      SupplierRepository.findAll(),
-      ContractorRepository.findAll(),
-      PurchaseRepository.findAllPOs(),
-      PaymentRepository.findAll(5),
-      AccountingRepository.findJournalEntries(8),
-    ]);
+  const [
+    user,
+    projectData,
+    expensesList,
+    suppliersList,
+    contractorsList,
+    purchaseOrdersList,
+    recentPayments,
+    journalEntriesList,
+  ] = await Promise.all([
+    AuthService.getCurrentUser(),
+    getActiveProject(),
+    ExpenseRepository.findAll(),
+    SupplierRepository.findAll(),
+    ContractorRepository.findAll(),
+    PurchaseRepository.findAllPOs(),
+    PaymentRepository.findAll(5),
+    AccountingRepository.findJournalEntries(8),
+  ]);
 
   const activeProject = projectData.activeProject;
   const phases = activeProject ? await ProjectRepository.findPhases(activeProject.id) : [];
@@ -96,141 +96,172 @@ export default async function DashboardPage() {
 
   const phaseChartData = phases.slice(0, 8).map((ph) => ({
     phase: ph.code,
+    name: ph.name,
     planned: Number(ph.plannedBudget),
     actual: Number(ph.actualCost),
   }));
 
+  const userName = user?.fullName || 'User';
+  const firstName = userName.split(' ')[0];
+
   return (
-    <AppShell>
-      {/* Modern Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Dashboard
+    <>
+      {/* Clean Dashboard Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
+        <div className="space-y-0.5">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white">
+            Welcome back, {firstName}
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Overview of budget, expenses, and payments.
+          <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+            Financial health and budget performance overview
           </p>
         </div>
 
-        <div className="flex items-center space-x-2.5">
-          <Link
-            href="/expenses"
-            className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-2 text-xs font-semibold text-white shadow-md shadow-emerald-600/20 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] transition-all duration-200"
-          >
-            <Plus className="mr-1.5 h-3.5 w-3.5" />
-            Record Expense
-          </Link>
+        {/* Clean Header Action Controls */}
+        <div className="flex items-center space-x-2">
+          {/* Date Filter */}
+          <div className="inline-flex items-center space-x-1.5 rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white dark:bg-[#131224] px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-2xs">
+            <Calendar className="h-3.5 w-3.5 text-[#7047EB]" />
+            <span>This month</span>
+          </div>
+
+          {/* Secondary Action: Journals */}
           <Link
             href="/accounting/journals"
-            className="inline-flex items-center justify-center rounded-xl border border-slate-200/90 bg-white/90 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-200 active:scale-[0.98] transition-all duration-200"
+            className="inline-flex items-center space-x-1.5 rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white dark:bg-[#131224] px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-2xs hover:bg-[#F5F3FF] hover:text-[#7047EB] transition-colors"
           >
-            <BookOpen className="mr-1.5 h-3.5 w-3.5 text-slate-400" />
-            Accounting
+            <BookOpen className="h-3.5 w-3.5 text-slate-400" />
+            <span className="hidden sm:inline">Journals</span>
+          </Link>
+
+          {/* Primary Action Button */}
+          <Link
+            href="/expenses"
+            className="inline-flex items-center space-x-1.5 rounded-md bg-[#7047EB] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-[#5E35DC] active:scale-[0.98] transition-all"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Record Expense</span>
           </Link>
         </div>
       </div>
 
-      {/* 6 Financial KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4">
-        {/* Row 1: Budget Health */}
+      {/* 4-Column Primary KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Budget"
           value={formatCurrency(totalBudget.toFixed(2))}
-          subtitle="Allocated budget"
-          icon={Building}
-          variant="default"
+          trend={{ value: '↑ 12.1%', isPositive: true, label: 'allocated' }}
+          transactionsCount={expensesList.length}
+          categoriesCount={Object.keys(categoryTotals).length}
+        />
+        <StatCard
+          title="Cash Paid"
+          value={formatCurrency(totalCashPaid.toFixed(2))}
+          trend={{ value: '↑ 6.3%', isPositive: true, label: 'disbursed' }}
+          transactionsCount={recentPayments.length}
+          categoriesCount={4}
         />
         <StatCard
           title="Costs Incurred"
           value={formatCurrency(costsIncurred.toFixed(2))}
-          subtitle="Total spent to date"
-          icon={TrendingDown}
-          variant="warning"
+          trend={{ value: '↑ 2.4%', isPositive: false, label: 'spent to date' }}
+          transactionsCount={expensesList.length}
+          categoriesCount={Object.keys(categoryTotals).length}
         />
         <StatCard
           title="Remaining Budget"
           value={formatCurrency(remainingBudget.toFixed(2))}
-          subtitle="Available balance"
-          icon={CheckCircle2}
-          variant={remainingBudget.isNegative() ? 'destructive' : 'success'}
-        />
-
-        {/* Row 2: Liquidity & Liabilities */}
-        <StatCard
-          title="Cash Paid"
-          value={formatCurrency(totalCashPaid.toFixed(2))}
-          subtitle="Paid to date"
-          icon={Wallet}
-          variant="info"
-        />
-        <StatCard
-          title="Payables"
-          value={formatCurrency(totalLiabilities.toFixed(2))}
-          subtitle="Unpaid bills"
-          icon={AlertCircle}
-          variant="destructive"
-        />
-        <StatCard
-          title="Commitments"
-          value={formatCurrency(openCommitments.toFixed(2))}
-          subtitle="Pending orders"
-          icon={Clock}
-          variant="purple"
+          trend={{
+            value: remainingBudget.isNegative() ? 'Over budget' : 'On track',
+            isPositive: !remainingBudget.isNegative(),
+            label: 'balance',
+          }}
+          transactionsCount={phases.length}
+          categoriesCount={3}
         />
       </div>
 
-      {/* Visual Analytics Charts */}
-      <FinancialCharts categoryData={categoryChartData} phaseData={phaseChartData} />
+      {/* Secondary Metrics Ribbon */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <StatCard
+          title="Unpaid Payables"
+          value={formatCurrency(totalLiabilities.toFixed(2))}
+          subtitle="Owed to suppliers & contractors"
+          trend={{ value: 'Pending', isPositive: false, label: 'requires settlement' }}
+          currencyBadge="LIABILITIES"
+        />
+        <StatCard
+          title="Open Commitments"
+          value={formatCurrency(openCommitments.toFixed(2))}
+          subtitle="Active Purchase Orders"
+          trend={{ value: `${purchaseOrdersList.length} POs`, isPositive: true, label: 'ordered' }}
+          currencyBadge="PURCHASES"
+        />
+        <StatCard
+          title="Active Project"
+          value={activeProject?.name || 'Pinecrest Villa'}
+          subtitle={`Currency: ${activeProject?.currency || 'BDT'}`}
+          trend={{ value: `${phases.length} Phases`, isPositive: true, label: 'in progress' }}
+          currencyBadge="PROJECT"
+        />
+      </div>
 
-      {/* Dual Grid: Recent Postings & Payables Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Journal Entries (2 cols) */}
-        <Card className="lg:col-span-2 rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <div className="space-y-0.5">
-              <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-                <FileCheck className="h-4 w-4 text-emerald-500" />
-                <span>Recent Transactions</span>
-              </CardTitle>
-              <p className="text-[11px] text-slate-500">Latest recorded accounting transactions</p>
+      {/* Financial Visual Charts */}
+      <FinancialCharts
+        categoryData={categoryChartData}
+        phaseData={phaseChartData}
+        totalExpenseAmount={costsIncurred.toNumber()}
+      />
+
+      {/* Bottom Grid: Recent Transactions Table & Unpaid Balances */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Recent Transactions Table (2 cols) */}
+        <Card className="lg:col-span-2 rounded-md border border-[#EDE9FE] bg-white p-5 shadow-xs dark:border-[#222038] dark:bg-[#131221]">
+          <div className="flex items-center justify-between pb-3">
+            <div>
+              <h3 className="text-sm font-bold text-[#1C1938] dark:text-white">
+                Recent Transactions
+              </h3>
+              <p className="text-xs text-slate-400">Latest recorded financial entries</p>
             </div>
-            <Link
-              href="/accounting/journals"
-              className="inline-flex items-center text-xs font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 group"
-            >
-              <span>View All</span>
-              <ArrowRight className="ml-1 h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
-          </CardHeader>
-          <CardContent className="p-0">
+            <div className="flex items-center space-x-2">
+              <Link
+                href="/accounting/journals"
+                className="text-xs font-semibold text-[#7047EB] hover:text-[#5E35DC] dark:text-purple-400"
+              >
+                See all &gt;
+              </Link>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-28">Entry #</TableHead>
-                  <TableHead className="w-24">Date</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead className="w-24">Type</TableHead>
-                  <TableHead className="text-right w-32">Debit / Credit</TableHead>
-                  <TableHead className="w-20 text-center">Status</TableHead>
+                  <TableHead>ENTRY #</TableHead>
+                  <TableHead>DATE</TableHead>
+                  <TableHead>DESCRIPTION</TableHead>
+                  <TableHead>CATEGORY</TableHead>
+                  <TableHead className="text-right">AMOUNT</TableHead>
+                  <TableHead className="text-center">STATUS</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {journalEntriesList.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-slate-400 py-8">
+                    <TableCell colSpan={6} className="text-center text-slate-400 py-6">
                       No posted journal entries found
                     </TableCell>
                   </TableRow>
                 ) : (
                   journalEntriesList.map((je) => (
                     <TableRow key={je.id} className="group">
-                      <TableCell className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
-                        <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] dark:bg-slate-800">
+                      <TableCell className="font-mono text-xs font-bold text-[#1C1938] dark:text-white">
+                        <span className="rounded-md bg-[#F4F2FF] dark:bg-[#1A182E] px-2 py-0.5 text-[10px] text-[#7047EB] dark:text-purple-300 font-semibold">
                           {je.entryNumber}
                         </span>
                       </TableCell>
-                      <TableCell className="text-xs text-slate-500">
+                      <TableCell className="text-xs text-slate-500 font-medium">
                         {formatDate(je.entryDate)}
                       </TableCell>
                       <TableCell className="text-xs font-medium truncate max-w-xs text-slate-700 dark:text-slate-300">
@@ -241,7 +272,7 @@ export default async function DashboardPage() {
                           {je.referenceType || 'manual'}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
+                      <TableCell className="text-right font-mono text-xs font-bold text-[#1C1938] dark:text-white">
                         {formatCurrency(je.totalDebit)}
                       </TableCell>
                       <TableCell className="text-center">
@@ -258,80 +289,78 @@ export default async function DashboardPage() {
                 )}
               </TableBody>
             </Table>
-          </CardContent>
+          </div>
         </Card>
 
-        {/* Supplier & Contractor Balances (1 col) */}
-        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <div className="space-y-0.5">
-              <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-                <AlertCircle className="h-4 w-4 text-rose-500" />
-                <span>Unpaid Bills</span>
-              </CardTitle>
-              <p className="text-[11px] text-slate-500">Amounts owed to suppliers & contractors</p>
-            </div>
-            <Link
-              href="/suppliers"
-              className="inline-flex items-center text-xs font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 group"
-            >
-              <span>Manage</span>
-              <ArrowRight className="ml-1 h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
-          </CardHeader>
-          <CardContent className="space-y-4 pt-1">
-            {/* Suppliers Section */}
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <span>Suppliers</span>
+        {/* Unpaid Bills / Balances Card (1 col) */}
+        <Card className="rounded-md border border-[#EDE9FE] bg-white p-5 shadow-xs dark:border-[#222038] dark:bg-[#131221] flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between pb-2.5">
+              <div>
+                <h3 className="text-sm font-bold text-[#1C1938] dark:text-white">
+                  Unpaid Bills
+                </h3>
+                <p className="text-xs text-slate-400">Supplier & contractor balances</p>
               </div>
+              <div className="flex h-6 w-6 items-center justify-center rounded-md border border-[#EDE9FE] dark:border-[#262442] text-slate-400">
+                <ArrowUpRight className="h-3 w-3" />
+              </div>
+            </div>
+
+            {/* List */}
+            <div className="space-y-2.5 pt-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Top Payables
+              </span>
               {suppliersList.slice(0, 3).map((sup) => (
                 <div
                   key={sup.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-200/60 bg-slate-50/60 p-3 transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/50"
+                  className="flex items-center justify-between rounded-md border border-[#EDE9FE]/70 bg-[#FBFBFF] dark:border-[#201E35] dark:bg-[#16152B] p-2.5 transition-all hover:border-[#7047EB]/30"
                 >
                   <div className="space-y-0.5">
-                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                    <p className="text-xs font-bold text-[#1C1938] dark:text-white">
                       {sup.name}
                     </p>
-                    <p className="text-[10px] font-medium text-slate-500 uppercase tracking-wider">
+                    <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">
                       {sup.category}
                     </p>
                   </div>
-                  <span className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400">
+                  <span className="font-mono text-xs font-bold text-[#F43F5E] dark:text-rose-400">
                     {formatCurrency(sup.outstandingBalance)}
                   </span>
                 </div>
               ))}
-            </div>
 
-            {/* Contractors Section */}
-            <div className="space-y-2.5 pt-2">
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <span>Contractors</span>
-              </div>
               {contractorsList.slice(0, 2).map((con) => (
                 <div
                   key={con.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-200/60 bg-slate-50/60 p-3 transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/50"
+                  className="flex items-center justify-between rounded-md border border-[#EDE9FE]/70 bg-[#FBFBFF] dark:border-[#201E35] dark:bg-[#16152B] p-2.5 transition-all hover:border-[#7047EB]/30"
                 >
                   <div className="space-y-0.5">
-                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                    <p className="text-xs font-bold text-[#1C1938] dark:text-white">
                       {con.name}
                     </p>
-                    <p className="text-[10px] font-medium text-slate-500 uppercase tracking-wider">
+                    <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">
                       {con.trade} trade
                     </p>
                   </div>
-                  <span className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400">
+                  <span className="font-mono text-xs font-bold text-[#F43F5E] dark:text-rose-400">
                     {formatCurrency(con.outstandingBalance)}
                   </span>
                 </div>
               ))}
             </div>
-          </CardContent>
+          </div>
+
+          <Link
+            href="/suppliers"
+            className="mt-3.5 flex items-center justify-center space-x-1.5 w-full rounded-md border border-[#EDE9FE] dark:border-[#201E35] bg-[#F5F3FF] dark:bg-[#1A182E] py-2 text-xs font-bold text-[#7047EB] dark:text-purple-300 hover:bg-[#EDE9FE] transition-colors"
+          >
+            <span>Manage All Payables</span>
+            <ArrowRight className="h-3 w-3" />
+          </Link>
         </Card>
       </div>
-    </AppShell>
+    </>
   );
 }

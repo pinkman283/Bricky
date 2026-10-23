@@ -13,3 +13,4 @@ export * from './budgets';
 export * from './branding';
 export * from './application-settings';
 export * from './audit-logs';
+export * from './notifications';

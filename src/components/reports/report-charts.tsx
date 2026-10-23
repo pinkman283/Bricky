@@ -58,7 +58,7 @@ const PALETTE = [
 function CustomChartTooltip({ active, payload, label }: any) {
   if (active && payload && payload.length) {
     return (
-      <div className="rounded-xl border border-slate-700/80 bg-[#0c0e14]/95 p-3 shadow-xl backdrop-blur-md text-xs text-slate-200">
+      <div className="rounded-md border border-slate-700/80 bg-[#0c0e14]/95 p-3 shadow-xl backdrop-blur-md text-xs text-slate-200">
         <p className="font-semibold text-white mb-1.5">{label || payload[0]?.payload?.name || payload[0]?.payload?.label}</p>
         <div className="space-y-1">
           {payload.map((entry: any, index: number) => (
@@ -93,9 +93,9 @@ export function ReportCharts({
   if (!mounted) {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="h-72 rounded-2xl border border-slate-200/70 bg-white/50 dark:border-slate-800 dark:bg-slate-900/40 animate-pulse" />
-        <div className="h-72 rounded-2xl border border-slate-200/70 bg-white/50 dark:border-slate-800 dark:bg-slate-900/40 animate-pulse" />
-        <div className="h-72 rounded-2xl border border-slate-200/70 bg-white/50 dark:border-slate-800 dark:bg-slate-900/40 animate-pulse" />
+        <div className="h-72 rounded-md border border-slate-200/70 bg-white/50 dark:border-slate-800 dark:bg-slate-900/40 animate-pulse" />
+        <div className="h-72 rounded-md border border-slate-200/70 bg-white/50 dark:border-slate-800 dark:bg-slate-900/40 animate-pulse" />
+        <div className="h-72 rounded-md border border-slate-200/70 bg-white/50 dark:border-slate-800 dark:bg-slate-900/40 animate-pulse" />
       </div>
     );
   }
@@ -103,7 +103,7 @@ export function ReportCharts({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* 1. Expense Trend Over Time (Area Chart) */}
-      <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+      <Card className="rounded-md border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
         <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800/80">
           <div className="space-y-0.5">
             <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
@@ -166,7 +166,7 @@ export function ReportCharts({
       </Card>
 
       {/* 2. Category Distribution Donut Chart */}
-      <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+      <Card className="rounded-md border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
         <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800/80">
           <div className="space-y-0.5">
             <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
@@ -226,7 +226,7 @@ export function ReportCharts({
       </Card>
 
       {/* 3. Outstanding Creditors / Dues Bar Chart */}
-      <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+      <Card className="rounded-md border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
         <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800/80">
           <div className="space-y-0.5">
             <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">

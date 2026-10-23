@@ -75,4 +75,65 @@ export class UserManagementRepository {
     const { passwordHash, ...rest } = updated;
     return rest;
   }
+
+  static async getUserWithPassword(id: string): Promise<User | null> {
+    const db = this.getDb();
+    const [user] = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    return user || null;
+  }
+
+  static async findByEmail(email: string): Promise<User | null> {
+    const db = this.getDb();
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email.trim().toLowerCase()))
+      .limit(1);
+    return user || null;
+  }
+
+  static async updateProfile(
+    id: string,
+    data: { fullName?: string; email?: string; avatarUrl?: string | null }
+  ): Promise<Omit<User, 'passwordHash'>> {
+    const db = this.getDb();
+    const updateValues: Partial<User> = {
+      updatedAt: new Date(),
+    };
+
+    if (data.fullName !== undefined) {
+      updateValues.fullName = data.fullName.trim();
+    }
+    if (data.email !== undefined) {
+      updateValues.email = data.email.trim().toLowerCase();
+    }
+    if (data.avatarUrl !== undefined) {
+      updateValues.avatarUrl = data.avatarUrl;
+    }
+
+    const [updated] = await db
+      .update(users)
+      .set(updateValues)
+      .where(eq(users.id, id))
+      .returning();
+
+    if (!updated) throw new Error('User not found');
+    const { passwordHash, ...rest } = updated;
+    return rest;
+  }
+
+  static async updatePassword(id: string, newPasswordHash: string): Promise<void> {
+    const db = this.getDb();
+    await db
+      .update(users)
+      .set({ passwordHash: newPasswordHash, updatedAt: new Date() })
+      .where(eq(users.id, id));
+  }
 }
+
+// Standalone exported helpers for direct importing and maximum bundler compatibility
+export const updateProfile = UserManagementRepository.updateProfile.bind(UserManagementRepository);
+export const updatePassword = UserManagementRepository.updatePassword.bind(UserManagementRepository);
+export const findUserById = UserManagementRepository.findById.bind(UserManagementRepository);
+export const findUserByEmail = UserManagementRepository.findByEmail.bind(UserManagementRepository);
+

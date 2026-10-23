@@ -48,14 +48,13 @@ export function Select({
 
   const selectedOption = options.find((opt) => opt.value === currentValue);
 
-  // Close when clicking outside
+  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     }
-
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside);
     }
@@ -71,7 +70,6 @@ export function Select({
         setIsOpen(false);
       }
     }
-
     if (isOpen) {
       document.addEventListener('keydown', handleKeyDown);
     }
@@ -108,10 +106,10 @@ export function Select({
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          'flex h-10 w-full items-center justify-between rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 text-xs text-slate-900 shadow-2xs backdrop-blur-md transition-all duration-150',
-          'hover:border-slate-300 dark:border-white/10 dark:bg-[#0e111a]/95 dark:text-slate-100 dark:hover:border-white/20',
-          'focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500',
-          isOpen && 'border-emerald-500 ring-2 ring-emerald-500/20 dark:border-emerald-500',
+          'flex h-8.5 w-full items-center justify-between rounded-md border border-[#EDE9FE] bg-white px-3 py-1.5 text-xs text-[#1C1938] shadow-2xs transition-all duration-150',
+          'hover:border-[#DCD6FE] dark:border-[#222038] dark:bg-[#151428] dark:text-[#F4F2FF] dark:hover:border-[#2E2B4B]',
+          'focus:outline-none focus:ring-1 focus:ring-[#7047EB]/30 focus:border-[#7047EB]',
+          isOpen && 'border-[#7047EB] ring-1 ring-[#7047EB]/30 dark:border-[#7C55F8]',
           disabled && 'cursor-not-allowed opacity-50',
           triggerClassName
         )}
@@ -123,7 +121,7 @@ export function Select({
             'truncate text-left font-medium',
             !selectedOption || selectedOption.value === ''
               ? 'text-slate-400 dark:text-slate-500'
-              : 'text-slate-900 dark:text-slate-100'
+              : 'text-[#1C1938] dark:text-white'
           )}
         >
           {selectedOption ? selectedOption.label : placeholder}
@@ -131,28 +129,28 @@ export function Select({
 
         <ChevronDown
           className={cn(
-            'ml-2 h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200',
-            isOpen && 'rotate-180 text-emerald-500'
+            'ml-2 h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-200',
+            isOpen && 'rotate-180 text-[#7047EB] dark:text-[#B4A6F7]'
           )}
         />
       </button>
 
-      {/* Animated Dropdown Menu with Rounded Corners */}
+      {/* Animated Dropdown Menu with Boxy Corners */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            initial={{ opacity: 0, y: -4, scale: 0.98 }}
             animate={{ opacity: 1, y: 4, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
             className={cn(
-              'absolute left-0 right-0 z-50 mt-1 max-h-64 w-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-xl shadow-slate-950/10 backdrop-blur-xl ring-1 ring-black/5 dark:border-white/10 dark:bg-[#0e111a]/98 dark:shadow-2xl dark:shadow-black/70',
+              'absolute left-0 right-0 z-50 mt-1 max-h-64 w-full overflow-hidden rounded-md border border-[#EDE9FE] bg-white p-1 shadow-xl ring-1 ring-black/5 dark:border-[#222038] dark:bg-[#131221] dark:shadow-2xl dark:shadow-black/70',
               menuClassName
             )}
             style={{ minWidth: '100%' }}
             role="listbox"
           >
-            <div className="max-h-60 overflow-y-auto space-y-0.5 overscroll-contain pr-0.5">
+            <div className="max-h-60 overflow-y-auto space-y-0.5 overscroll-contain pr-0.5 scrollbar-thin">
               {options.length === 0 ? (
                 <div className="px-3 py-2 text-xs text-slate-400 text-center">
                   No options available
@@ -168,10 +166,10 @@ export function Select({
                       disabled={option.disabled}
                       onClick={() => handleSelect(option.value)}
                       className={cn(
-                        'relative flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-left transition-colors cursor-pointer',
+                        'relative flex w-full items-center justify-between rounded px-2.5 py-1.5 text-xs font-medium text-left transition-colors cursor-pointer',
                         isSelected
-                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold'
-                          : 'text-slate-700 hover:bg-slate-100/80 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white',
+                          ? 'bg-[#F5F3FF] text-[#7047EB] dark:bg-[#1E1B38] dark:text-purple-300 font-semibold'
+                          : 'text-slate-700 hover:bg-[#FAF9FE] dark:text-slate-300 dark:hover:bg-[#1A182B] dark:hover:text-white',
                         option.disabled && 'cursor-not-allowed opacity-40'
                       )}
                       role="option"
@@ -187,7 +185,7 @@ export function Select({
                       </div>
 
                       {isSelected && (
-                        <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500 ml-2" />
+                        <Check className="h-3.5 w-3.5 shrink-0 text-[#7047EB] dark:text-[#B4A6F7] ml-2" />
                       )}
                     </button>
                   );

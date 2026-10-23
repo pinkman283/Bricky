@@ -1,5 +1,4 @@
 import React from 'react';
-import { AppShell } from '@/components/layout/app-shell';
 import { AccountingRepository } from '@/lib/db/repositories/accounting-repository';
 import { reverseJournalEntryAction } from '@/app/actions/construction-actions';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -16,14 +15,14 @@ export default async function JournalEntriesPage() {
   const entries = await AccountingRepository.findJournalEntries(100);
 
   return (
-    <AppShell>
+    <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <h1 className="text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white">
               Journal Entries
             </h1>
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center rounded bg-[#7047EB]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#7047EB] dark:bg-[#7047EB]/20 dark:text-purple-300 border border-[#EDE9FE] dark:border-[#262442]">
               {entries.length} Entries
             </span>
           </div>
@@ -34,7 +33,7 @@ export default async function JournalEntriesPage() {
         <div className="flex items-center space-x-2">
           <Link
             href="/accounting/trial-balance"
-            className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-2 text-xs font-semibold text-white shadow-md shadow-emerald-600/20 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] transition-all duration-200"
+            className="inline-flex items-center justify-center rounded-md bg-[#7047EB] hover:bg-[#5E35DC] px-3.5 py-2 text-xs font-semibold text-white shadow-md shadow-xs hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] transition-all duration-200"
           >
             <span>Trial Balance</span>
             <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
@@ -42,11 +41,11 @@ export default async function JournalEntriesPage() {
         </div>
       </div>
 
-      <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+      <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
         <CardHeader className="pb-3 flex flex-row items-center justify-between">
           <div className="space-y-0.5">
-            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-              <FileSpreadsheet className="h-4 w-4 text-emerald-500" />
+            <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white flex items-center space-x-2">
+              <FileSpreadsheet className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>Journal Register</span>
             </CardTitle>
             <p className="text-[11px] text-slate-500">All posted accounting transactions</p>
@@ -79,7 +78,7 @@ export default async function JournalEntriesPage() {
               ) : (
                 entries.map((je) => (
                   <TableRow key={je.id} className="group">
-                    <TableCell className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    <TableCell className="font-mono text-xs font-semibold text-[#1C1938] dark:text-white">
                       <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px]">
                         {je.entryNumber}
                       </span>
@@ -87,7 +86,7 @@ export default async function JournalEntriesPage() {
                     <TableCell className="text-xs text-slate-500">
                       {formatDate(je.entryDate)}
                     </TableCell>
-                    <TableCell className="text-xs font-medium text-slate-900 dark:text-slate-100">
+                    <TableCell className="text-xs font-medium text-[#1C1938] dark:text-white">
                       {je.description}
                     </TableCell>
                     <TableCell>
@@ -95,10 +94,10 @@ export default async function JournalEntriesPage() {
                         {je.referenceType || 'manual'}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
+                    <TableCell className="text-right font-mono text-xs font-bold text-[#1C1938] dark:text-white">
                       {formatCurrency(je.totalDebit)}
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
+                    <TableCell className="text-right font-mono text-xs font-bold text-[#1C1938] dark:text-white">
                       {formatCurrency(je.totalCredit)}
                     </TableCell>
                     <TableCell className="text-center">
@@ -128,7 +127,7 @@ export default async function JournalEntriesPage() {
                             type="submit"
                             variant="ghost"
                             size="sm"
-                            className="h-7 px-2 text-[11px] text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg"
+                            className="h-7 px-2 text-[11px] text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-md"
                             title="Reverse this posted journal entry"
                           >
                             <RotateCcw className="h-3 w-3 mr-1" />
@@ -146,6 +145,6 @@ export default async function JournalEntriesPage() {
           </Table>
         </CardContent>
       </Card>
-    </AppShell>
+    </>
   );
 }

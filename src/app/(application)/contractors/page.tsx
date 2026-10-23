@@ -1,5 +1,4 @@
 import React from 'react';
-import { AppShell } from '@/components/layout/app-shell';
 import { ContractorRepository } from '@/lib/db/repositories/contractor-repository';
 import { ProjectRepository } from '@/lib/db/repositories/project-repository';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -23,15 +22,15 @@ export default async function ContractorsPage() {
   ]);
 
   return (
-    <AppShell>
+    <>
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <h1 className="text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white">
               Contractors
             </h1>
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center rounded bg-[#7047EB]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#7047EB] dark:bg-[#7047EB]/20 dark:text-purple-300 border border-[#EDE9FE] dark:border-[#262442]">
               {contractorsList.length} Contractors
             </span>
           </div>
@@ -55,7 +54,7 @@ export default async function ContractorsPage() {
         {contractorsList.map((con) => (
           <Card
             key={con.id}
-            className="group relative rounded-2xl border border-slate-200/70 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200"
+            className="group relative rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221] hover:-translate-y-0.5 hover:shadow-md transition-all duration-200"
           >
             <div className="flex items-center justify-between pb-2">
               <Badge variant="outline" className="font-mono text-[10px]">
@@ -69,7 +68,7 @@ export default async function ContractorsPage() {
               </div>
             </div>
 
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 pt-1 line-clamp-1">
+            <h3 className="text-sm font-bold text-[#1C1938] dark:text-white pt-1 line-clamp-1">
               {con.name}
             </h3>
 
@@ -86,7 +85,7 @@ export default async function ContractorsPage() {
                   {formatCurrency(con.totalRetentionWithheld)}
                 </span>
               </div>
-              <div className="flex justify-between text-slate-500 pt-1.5 border-t border-slate-100 dark:border-slate-800/80">
+              <div className="flex justify-between text-slate-500 pt-1.5 border-t border-[#EDE9FE] dark:border-[#222038]">
                 <span className="font-semibold text-slate-700 dark:text-slate-200">Balance:</span>
                 <span className="font-mono font-bold text-rose-600 dark:text-rose-400">
                   {formatCurrency(con.outstandingBalance)}
@@ -107,11 +106,11 @@ export default async function ContractorsPage() {
       {/* Main Content: Left Bills Table, Right Side Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Contractor Bills Table (2 cols) */}
-        <Card className="lg:col-span-2 rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+        <Card className="lg:col-span-2 rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
           <CardHeader className="pb-3 flex flex-row items-center justify-between">
             <div className="space-y-0.5">
-              <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-                <HardHat className="h-4 w-4 text-emerald-500" />
+              <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white flex items-center space-x-2">
+                <HardHat className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
                 <span>Contractor Bills</span>
               </CardTitle>
               <p className="text-[11px] text-slate-500">All bills submitted by trade contractors</p>
@@ -142,16 +141,16 @@ export default async function ContractorsPage() {
                   </TableRow>
                 ) : (
                   (billsList as any[]).map((row: any) => (
-                    <TableRow key={row.bill.id} className="group hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors">
-                      <TableCell className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
-                        <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px] border border-slate-200/70 dark:border-slate-700/70">
+                    <TableRow key={row.bill.id} className="group hover:bg-[#FBFBFF] dark:bg-[#161426] dark:hover:bg-white/[0.02] transition-colors">
+                      <TableCell className="font-mono text-xs font-semibold text-[#1C1938] dark:text-white whitespace-nowrap">
+                        <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px] border border-[#EDE9FE] dark:border-[#222038] dark:border-slate-700/70">
                           {row.bill.billNumber}
                         </span>
                       </TableCell>
                       <TableCell className="text-xs text-slate-500 whitespace-nowrap">
                         {formatDate(row.bill.billDate)}
                       </TableCell>
-                      <TableCell className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <TableCell className="text-xs font-semibold text-[#1C1938] dark:text-white">
                         {row.contractor.name}
                       </TableCell>
                       <TableCell className="text-right font-mono text-xs text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
@@ -163,7 +162,7 @@ export default async function ContractorsPage() {
                       <TableCell className="text-right font-mono text-xs font-semibold text-sky-600 dark:text-sky-400 tabular-nums whitespace-nowrap">
                         -{formatCurrency(row.bill.advanceDeduction)}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-xs font-bold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
+                      <TableCell className="text-right font-mono text-xs font-bold text-[#1C1938] dark:text-white tabular-nums whitespace-nowrap">
                         {formatCurrency(row.bill.netPayable)}
                       </TableCell>
                     </TableRow>
@@ -181,6 +180,6 @@ export default async function ContractorsPage() {
           nextContractorCode={nextContractorCode}
         />
       </div>
-    </AppShell>
+    </>
   );
 }

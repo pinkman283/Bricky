@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (
-    <div className="relative w-full overflow-auto rounded-xl border border-slate-200/70 bg-white/70 shadow-2xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/70">
+    <div className="relative w-full overflow-auto">
       <table
         ref={ref}
         className={cn('w-full caption-bottom text-xs', className)}
@@ -18,7 +18,7 @@ const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLAttribut
   ({ className, ...props }, ref) => (
     <thead
       ref={ref}
-      className={cn('border-b border-slate-200/80 bg-slate-50/80 dark:border-slate-800/80 dark:bg-slate-900/60', className)}
+      className={cn('bg-[#F4F2FF] dark:bg-[#1A182E] rounded-md', className)}
       {...props}
     />
   )
@@ -29,7 +29,7 @@ const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes
   ({ className, ...props }, ref) => (
     <tbody
       ref={ref}
-      className={cn('divide-y divide-slate-100 dark:divide-slate-800/60', className)}
+      className={cn('divide-y divide-[#EDE9FE]/60 dark:divide-[#201E35]', className)}
       {...props}
     />
   )
@@ -40,7 +40,7 @@ const TableFooter = React.forwardRef<HTMLTableSectionElement, React.HTMLAttribut
   ({ className, ...props }, ref) => (
     <tfoot
       ref={ref}
-      className={cn('border-t border-slate-200 bg-slate-50/80 font-medium dark:border-slate-800 dark:bg-slate-900/50', className)}
+      className={cn('border-t border-[#EDE9FE] bg-[#F4F2FF] font-medium dark:border-[#201E35] dark:bg-[#1A182E]', className)}
       {...props}
     />
   )
@@ -52,7 +52,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
     <tr
       ref={ref}
       className={cn(
-        'transition-colors duration-150 hover:bg-slate-50/80 dark:hover:bg-slate-850/50 data-[state=selected]:bg-slate-100 dark:data-[state=selected]:bg-slate-800',
+        'transition-colors duration-150 hover:bg-[#F9F8FF] dark:hover:bg-[#17152A] data-[state=selected]:bg-[#EDE9FE] dark:data-[state=selected]:bg-[#201E35]',
         className
       )}
       {...props}
@@ -66,7 +66,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<
     <th
       ref={ref}
       className={cn(
-        'h-10 px-4 text-left align-middle text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 [&:has([role=checkbox])]:pr-0',
+        'h-9 px-3.5 text-left align-middle font-bold text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500 first:rounded-l-md last:rounded-r-md [&:has([role=checkbox])]:pr-0',
         className
       )}
       {...props}
@@ -79,12 +79,23 @@ const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<
   ({ className, ...props }, ref) => (
     <td
       ref={ref}
-      className={cn('p-3.5 px-4 align-middle text-xs text-slate-700 dark:text-slate-300 [&:has([role=checkbox])]:pr-0', className)}
+      className={cn('p-3.5 align-middle text-slate-700 dark:text-slate-300 [&:has([role=checkbox])]:pr-0', className)}
       {...props}
     />
   )
 );
 TableCell.displayName = 'TableCell';
+
+const TableCaption = React.forwardRef<HTMLTableCaptionElement, React.HTMLAttributes<HTMLTableCaptionElement>>(
+  ({ className, ...props }, ref) => (
+    <caption
+      ref={ref}
+      className={cn('mt-4 text-xs text-slate-400', className)}
+      {...props}
+    />
+  )
+);
+TableCaption.displayName = 'TableCaption';
 
 export {
   Table,
@@ -94,4 +105,5 @@ export {
   TableHead,
   TableRow,
   TableCell,
+  TableCaption,
 };

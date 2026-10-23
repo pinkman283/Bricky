@@ -1,5 +1,4 @@
 import React from 'react';
-import { AppShell } from '@/components/layout/app-shell';
 import { AuthService } from '@/lib/auth/auth-service';
 import { DatabaseFactory } from '@/lib/db/factory';
 import { StorageService } from '@/lib/storage';
@@ -44,15 +43,15 @@ export default async function AdminDashboardPage() {
     ]);
 
   return (
-    <AppShell>
+    <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2.5">
-              <Shield className="h-6 w-6 text-emerald-500" />
+            <h1 className="text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white flex items-center space-x-2.5">
+              <Shield className="h-6 w-6 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>System Status</span>
             </h1>
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center rounded bg-[#7047EB]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#7047EB] dark:bg-[#7047EB]/20 dark:text-purple-300 border border-[#EDE9FE] dark:border-[#262442]">
               System Active
             </span>
           </div>
@@ -65,12 +64,12 @@ export default async function AdminDashboardPage() {
       {/* Infrastructure Diagnostic Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Database Status Card */}
-        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 hover:-translate-y-0.5 transition-all duration-200">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221] hover:-translate-y-0.5 transition-all duration-200">
           <div className="flex items-center justify-between pb-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Database Provider
             </span>
-            <Database className="h-4 w-4 text-emerald-500" />
+            <Database className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
           </div>
           <div className="space-y-1 pt-1">
             <div className="flex items-center space-x-2">
@@ -78,7 +77,7 @@ export default async function AdminDashboardPage() {
                 <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${dbHealth.status === 'healthy' ? 'bg-emerald-400' : 'bg-rose-400'}`} />
                 <span className={`relative inline-flex rounded-full h-2 w-2 ${dbHealth.status === 'healthy' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
               </span>
-              <span className="text-sm font-bold text-slate-900 dark:text-slate-100 capitalize">
+              <span className="text-sm font-bold text-[#1C1938] dark:text-white capitalize">
                 {dbHealth.provider} PostgreSQL
               </span>
             </div>
@@ -96,7 +95,7 @@ export default async function AdminDashboardPage() {
         </Card>
 
         {/* Storage Health Card */}
-        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 hover:-translate-y-0.5 transition-all duration-200">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221] hover:-translate-y-0.5 transition-all duration-200">
           <div className="flex items-center justify-between pb-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Storage
@@ -109,7 +108,7 @@ export default async function AdminDashboardPage() {
                 <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${storageHealth.status === 'healthy' ? 'bg-teal-400' : 'bg-amber-400'}`} />
                 <span className={`relative inline-flex rounded-full h-2 w-2 ${storageHealth.status === 'healthy' ? 'bg-teal-500' : 'bg-amber-500'}`} />
               </span>
-              <span className="text-sm font-bold text-slate-900 dark:text-slate-100 capitalize">
+              <span className="text-sm font-bold text-[#1C1938] dark:text-white capitalize">
                 {storageHealth.mode}
               </span>
             </div>
@@ -127,7 +126,7 @@ export default async function AdminDashboardPage() {
         </Card>
 
         {/* Registered Users */}
-        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 hover:-translate-y-0.5 transition-all duration-200">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221] hover:-translate-y-0.5 transition-all duration-200">
           <div className="flex items-center justify-between pb-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Users
@@ -135,7 +134,7 @@ export default async function AdminDashboardPage() {
             <Users className="h-4 w-4 text-indigo-500" />
           </div>
           <div className="space-y-1 pt-1">
-            <span className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">
+            <span className="text-xl font-bold font-mono text-[#1C1938] dark:text-white tabular-nums">
               {usersList.length} Accounts
             </span>
             <p className="text-[11px] text-slate-500">Registered users</p>
@@ -150,15 +149,15 @@ export default async function AdminDashboardPage() {
         </Card>
 
         {/* Application Brand */}
-        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 hover:-translate-y-0.5 transition-all duration-200">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221] hover:-translate-y-0.5 transition-all duration-200">
           <div className="flex items-center justify-between pb-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Branding
             </span>
-            <Activity className="h-4 w-4 text-emerald-500" />
+            <Activity className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
           </div>
           <div className="space-y-1 pt-1">
-            <span className="text-base font-bold text-slate-900 dark:text-slate-100">
+            <span className="text-base font-bold text-[#1C1938] dark:text-white">
               {branding.appName}
             </span>
             <p className="text-[11px] text-slate-500 truncate">
@@ -176,11 +175,11 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Recent System Audit Events */}
-      <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+      <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
         <CardHeader className="pb-3 flex flex-row items-center justify-between">
           <div className="space-y-0.5">
-            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-              <History className="h-4 w-4 text-emerald-500" />
+            <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white flex items-center space-x-2">
+              <History className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>Recent Activity</span>
             </CardTitle>
             <p className="text-[11px] text-slate-500">Log of recent system and user actions</p>
@@ -217,7 +216,7 @@ export default async function AdminDashboardPage() {
                     <TableCell className="font-mono text-xs text-slate-500">
                       {new Date(log.createdAt).toLocaleString('en-GB')}
                     </TableCell>
-                    <TableCell className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    <TableCell className="text-xs font-semibold text-[#1C1938] dark:text-white">
                       {log.userEmail || 'System / Anonymous'}
                     </TableCell>
                     <TableCell>
@@ -238,6 +237,6 @@ export default async function AdminDashboardPage() {
           </Table>
         </CardContent>
       </Card>
-    </AppShell>
+    </>
   );
 }

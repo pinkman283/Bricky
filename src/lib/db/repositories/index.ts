@@ -11,3 +11,5 @@ export * from './branding-repository';
 export * from './settings-repository';
 export * from './user-repository';
 export * from './audit-repository';
+export * from './notification-repository';
+export * from './search-repository';

@@ -103,7 +103,7 @@ export function SupplierCategorySelect({
           name={name}
           value={selectedValue}
           onChange={handleSelectChange}
-          className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
+          className="w-full rounded-md border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-900 shadow-2xs focus:border-[#7047EB] focus:outline-none focus:ring-2 focus:ring-[#7047EB]/20 dark:border-[#222038] dark:bg-[#131221] dark:text-slate-100"
         >
           {categories.map((cat) => (
             <option key={cat.value} value={cat.value}>
@@ -133,13 +133,13 @@ export function SupplierCategorySelect({
               }}
               autoFocus
               placeholder="e.g. Glass & Aluminum"
-              className="text-xs h-9 rounded-xl flex-1"
+              className="text-xs h-9 rounded-md flex-1"
             />
             <Button
               type="button"
               disabled={isPending || !newCategoryName.trim()}
               onClick={handleCreateCategory}
-              className="h-9 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-xs cursor-pointer shrink-0"
+              className="h-9 px-3 rounded-md bg-[#7047EB] hover:bg-[#5E35DC] text-white text-xs font-semibold shadow-xs cursor-pointer shrink-0"
             >
               {isPending ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

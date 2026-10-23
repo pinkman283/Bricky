@@ -1,5 +1,4 @@
 import React from 'react';
-import { AppShell } from '@/components/layout/app-shell';
 import { AuthService } from '@/lib/auth/auth-service';
 import { StorageService } from '@/lib/storage';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -15,15 +14,15 @@ export default async function StorageSettingsPage() {
   const health = await StorageService.getHealth();
 
   return (
-    <AppShell>
+    <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2.5">
-              <HardDrive className="h-6 w-6 text-emerald-500" />
+            <h1 className="text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white flex items-center space-x-2.5">
+              <HardDrive className="h-6 w-6 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>Storage Settings</span>
             </h1>
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center rounded bg-[#7047EB]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#7047EB] dark:bg-[#7047EB]/20 dark:text-purple-300 border border-[#EDE9FE] dark:border-[#262442]">
               Secure Storage
             </span>
           </div>
@@ -35,16 +34,16 @@ export default async function StorageSettingsPage() {
 
       <div className="max-w-3xl space-y-6">
         {/* Storage Health Status */}
-        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
-          <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800/80">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
+          <CardHeader className="pb-3 border-b border-[#EDE9FE] dark:border-[#222038]">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2.5">
                 {health.mode === 'supabase' ? (
-                  <Cloud className="h-4 w-4 text-emerald-500" />
+                  <Cloud className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
                 ) : (
-                  <Folder className="h-4 w-4 text-emerald-500" />
+                  <Folder className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
                 )}
-                <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 capitalize">
+                <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white capitalize">
                   Storage Provider: {health.mode}
                 </CardTitle>
               </div>
@@ -58,17 +57,17 @@ export default async function StorageSettingsPage() {
             </div>
           </CardHeader>
           <CardContent className="pt-4 space-y-3 text-xs text-slate-600 dark:text-slate-300">
-            <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex justify-between py-1.5 border-b border-[#EDE9FE] dark:border-[#222038]">
               <span className="font-semibold text-slate-500">Target Container:</span>
-              <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">{health.bucketOrDir}</span>
+              <span className="font-mono font-semibold text-[#1C1938] dark:text-white">{health.bucketOrDir}</span>
             </div>
-            <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex justify-between py-1.5 border-b border-[#EDE9FE] dark:border-[#222038]">
               <span className="font-semibold text-slate-500">Adapter Diagnostics:</span>
-              <span className="text-slate-900 dark:text-slate-100">{health.details || 'Normal operation'}</span>
+              <span className="text-[#1C1938] dark:text-white">{health.details || 'Normal operation'}</span>
             </div>
             <div className="flex justify-between py-1.5">
               <span className="font-semibold text-slate-500">Access Control:</span>
-              <span className="text-slate-900 dark:text-slate-100">
+              <span className="text-[#1C1938] dark:text-white">
                 Private Authenticated Streaming via <code className="text-emerald-600 dark:text-emerald-400 font-mono font-semibold">/api/storage</code>
               </span>
             </div>
@@ -76,9 +75,9 @@ export default async function StorageSettingsPage() {
         </Card>
 
         {/* Security Architecture Guidelines */}
-        <div className="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95 space-y-3">
-          <div className="flex items-center space-x-2 text-xs font-bold text-slate-900 dark:text-slate-100">
-            <ShieldCheck className="h-4 w-4 text-emerald-500" />
+        <div className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-5 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221] space-y-3">
+          <div className="flex items-center space-x-2 text-xs font-bold text-[#1C1938] dark:text-white">
+            <ShieldCheck className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
             <span>Storage Security</span>
           </div>
           <ul className="text-xs text-slate-500 space-y-2 list-disc list-inside">
@@ -94,6 +93,6 @@ export default async function StorageSettingsPage() {
           </ul>
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }

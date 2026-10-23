@@ -1,5 +1,4 @@
 import React from 'react';
-import { AppShell } from '@/components/layout/app-shell';
 import { ExpenseRepository } from '@/lib/db/repositories/expense-repository';
 import { ProjectRepository } from '@/lib/db/repositories/project-repository';
 import { createExpenseAction } from '@/app/actions/construction-actions';
@@ -49,15 +48,15 @@ export default async function ExpensesPage() {
   }
 
   return (
-    <AppShell>
+    <>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <h1 className="text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white">
               Expenses
             </h1>
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center rounded bg-[#7047EB]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#7047EB] dark:bg-[#7047EB]/20 dark:text-purple-300 border border-[#EDE9FE] dark:border-[#262442]">
               {expensesList.length} Expenses
             </span>
           </div>
@@ -70,64 +69,64 @@ export default async function ExpensesPage() {
       {/* 4 Financial KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Expenses */}
-        <Card className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Total Expenses
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#7047EB]/10 text-[#7047EB] dark:bg-[#7047EB]/20 dark:text-purple-300 border border-[#EDE9FE] dark:border-[#262442]">
               <DollarSign className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
+          <p className="mt-2.5 text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white tabular-nums">
             {formatCurrency(totalSpent.toFixed(2))}
           </p>
           <p className="mt-1 text-[11px] text-slate-500">All recorded site disbursements</p>
         </Card>
 
         {/* Cash Disbursements */}
-        <Card className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Cash Payments
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
               <Wallet className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
+          <p className="mt-2.5 text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white tabular-nums">
             {formatCurrency(cashSpent.toFixed(2))}
           </p>
           <p className="mt-1 text-[11px] text-slate-500">Petty cash & on-site vouchers</p>
         </Card>
 
         {/* Bank & Digital Transfers */}
-        <Card className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Bank & Digital
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
               <ArrowUpRight className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
+          <p className="mt-2.5 text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white tabular-nums">
             {formatCurrency(bankSpent.toFixed(2))}
           </p>
           <p className="mt-1 text-[11px] text-slate-500">Transfers, cheques & bKash</p>
         </Card>
 
         {/* Accounting Ledger Status */}
-        <Card className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-4 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Ledger Health
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
               <CheckCircle2 className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
+          <p className="mt-2.5 text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white tabular-nums">
             {postedCount}/{expensesList.length} Posted
           </p>
           <p className="mt-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
@@ -138,11 +137,11 @@ export default async function ExpensesPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Expenses Ledger Table (2 cols) */}
-        <Card className="lg:col-span-2 rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+        <Card className="lg:col-span-2 rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
           <CardHeader className="pb-3 flex flex-row items-center justify-between">
             <div className="space-y-0.5">
-              <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-                <Receipt className="h-4 w-4 text-emerald-500" />
+              <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white flex items-center space-x-2">
+                <Receipt className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
                 <span>Expense Register</span>
               </CardTitle>
               <p className="text-[11px] text-slate-500">Chronological ledger of site expenditures</p>
@@ -180,10 +179,10 @@ export default async function ExpensesPage() {
                     return (
                       <TableRow
                         key={exp.id}
-                        className="group hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors"
+                        className="group hover:bg-[#FBFBFF] dark:bg-[#161426] dark:hover:bg-white/[0.02] transition-colors"
                       >
-                        <TableCell className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
-                          <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px] border border-slate-200/70 dark:border-slate-700/70">
+                        <TableCell className="font-mono text-xs font-semibold text-[#1C1938] dark:text-white whitespace-nowrap">
+                          <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px] border border-[#EDE9FE] dark:border-[#222038] dark:border-slate-700/70">
                             {exp.expenseNumber}
                           </span>
                         </TableCell>
@@ -191,7 +190,7 @@ export default async function ExpensesPage() {
                           {formatDate(exp.expenseDate)}
                         </TableCell>
                         <TableCell>
-                          <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                          <div className="text-xs font-semibold text-[#1C1938] dark:text-white">
                             {exp.payeeName}
                           </div>
                           <div className="text-[11px] text-slate-500 truncate max-w-xs">
@@ -200,7 +199,7 @@ export default async function ExpensesPage() {
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
                           {phase ? (
-                            <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono font-medium text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70">
+                            <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono font-medium text-slate-700 dark:text-slate-300 border border-[#EDE9FE] dark:border-[#222038] dark:border-slate-700/70">
                               {phase.code}
                             </span>
                           ) : (
@@ -215,7 +214,7 @@ export default async function ExpensesPage() {
                         <TableCell className="text-xs capitalize text-slate-600 dark:text-slate-400 whitespace-nowrap">
                           {exp.paymentMethod.replace('_', ' ')}
                         </TableCell>
-                        <TableCell className="text-right font-mono text-xs font-bold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
+                        <TableCell className="text-right font-mono text-xs font-bold text-[#1C1938] dark:text-white tabular-nums whitespace-nowrap">
                           {formatCurrency(exp.totalAmount)}
                         </TableCell>
                         <TableCell className="text-center whitespace-nowrap">
@@ -251,10 +250,10 @@ export default async function ExpensesPage() {
         </Card>
 
         {/* Record New Expense Form (1 col) */}
-        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-              <Plus className="h-4 w-4 text-emerald-500" />
+            <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white flex items-center space-x-2">
+              <Plus className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>Record Expense</span>
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
@@ -397,7 +396,7 @@ export default async function ExpensesPage() {
 
               <Button
                 type="submit"
-                className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold shadow-md shadow-emerald-600/20 text-xs mt-2 cursor-pointer"
+                className="w-full h-10 rounded-md bg-[#7047EB] hover:bg-[#5E35DC] text-white font-semibold shadow-md shadow-xs text-xs mt-2 cursor-pointer"
               >
                 <Plus className="mr-1.5 h-4 w-4" />
                 <span>Save Expense</span>
@@ -406,6 +405,6 @@ export default async function ExpensesPage() {
           </CardContent>
         </Card>
       </div>
-    </AppShell>
+    </>
   );
 }

@@ -1,5 +1,4 @@
 import React from 'react';
-import { AppShell } from '@/components/layout/app-shell';
 import { AuthService } from '@/lib/auth/auth-service';
 import { UserManagementRepository } from '@/lib/db/repositories/user-repository';
 import { updateUserRoleAction, toggleUserActiveAction } from '@/app/actions/admin-actions';
@@ -27,15 +26,15 @@ export default async function UsersAndRolesPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2.5">
-              <Users2 className="h-6 w-6 text-emerald-500" />
+            <h1 className="text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white flex items-center space-x-2.5">
+              <Users2 className="h-6 w-6 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>Users & Roles</span>
             </h1>
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center rounded bg-[#7047EB]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#7047EB] dark:bg-[#7047EB]/20 dark:text-purple-300 border border-[#EDE9FE] dark:border-[#262442]">
               Active Users
             </span>
           </div>
@@ -45,10 +44,10 @@ export default async function UsersAndRolesPage() {
         </div>
       </div>
 
-      <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
-        <CardHeader className="pb-3 flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
+      <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
+        <CardHeader className="pb-3 flex flex-row items-center justify-between border-b border-[#EDE9FE] dark:border-[#222038]">
           <div className="space-y-0.5">
-            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white">
               User Directory
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
@@ -78,7 +77,7 @@ export default async function UsersAndRolesPage() {
 
                 return (
                   <TableRow key={u.id} className="group">
-                    <TableCell className="font-semibold text-xs text-slate-900 dark:text-slate-100">
+                    <TableCell className="font-semibold text-xs text-[#1C1938] dark:text-white">
                       {u.fullName}
                     </TableCell>
                     <TableCell className="text-xs text-slate-500 font-mono">
@@ -113,7 +112,7 @@ export default async function UsersAndRolesPage() {
                         <select
                           name="role"
                           defaultValue={u.role}
-                          className="rounded-xl border border-slate-200 bg-white/80 px-2 py-1 text-[11px] text-slate-900 shadow-2xs focus:border-emerald-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
+                          className="rounded-md border border-slate-200 bg-white/80 px-2 py-1 text-[11px] text-slate-900 shadow-2xs focus:border-[#7047EB] focus:outline-none dark:border-[#222038] dark:bg-[#131221] dark:text-slate-100"
                         >
                           <option value="super_admin">Super Admin</option>
                           <option value="admin">Admin</option>
@@ -124,7 +123,7 @@ export default async function UsersAndRolesPage() {
                         </select>
                         <button
                           type="submit"
-                          className="rounded-xl bg-slate-900 dark:bg-slate-800 px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-slate-800 shadow-2xs"
+                          className="rounded-md bg-slate-900 dark:bg-slate-800 px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-slate-800 shadow-2xs"
                         >
                           Set
                         </button>
@@ -141,7 +140,7 @@ export default async function UsersAndRolesPage() {
                           type="submit"
                           variant="ghost"
                           size="sm"
-                          className={`h-7 px-2.5 rounded-lg text-xs font-semibold ${
+                          className={`h-7 px-2.5 rounded-md text-xs font-semibold ${
                             u.isActive
                               ? 'text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40'
                               : 'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
@@ -168,6 +167,6 @@ export default async function UsersAndRolesPage() {
           </Table>
         </CardContent>
       </Card>
-    </AppShell>
+    </>
   );
 }

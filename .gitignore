@@ -13,18 +13,23 @@
 # testing
 /coverage
 
-# next.js
+# next.js & builds
 /.next/
 /out/
-
-# production
 /build
+/dist
+/.turbo
 
-# misc
+# misc & OS
 .DS_Store
 *.pem
+Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-# debug
+# debug & logs
+logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -34,8 +39,9 @@ yarn-error.log*
 .env*
 !.env.example
 
-# uploads
+# uploads & local storage
 /uploads
+uploads/
 
 # vercel
 .vercel
@@ -43,3 +49,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# IDEs & editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*.code-workspace
+

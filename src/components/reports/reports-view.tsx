@@ -241,7 +241,7 @@ export function ReportsView({
   return (
     <div className="space-y-6">
       {/* Top Filter Bar with Time Period Pills, Search, and Print */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-white/95 dark:bg-[#11131b]/95 border border-slate-200/70 dark:border-slate-800/80 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-md bg-white/95 dark:bg-[#11131b]/95 border border-slate-200/70 dark:border-slate-800/80 shadow-xs">
         {/* Time Period Filter Pills */}
         <div className="flex items-center space-x-1.5 overflow-x-auto pb-1 sm:pb-0">
           {(
@@ -256,7 +256,7 @@ export function ReportsView({
               key={p.key}
               type="button"
               onClick={() => setTimeFilter(p.key)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 timeFilter === p.key
                   ? 'bg-slate-900 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950'
                   : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
@@ -276,7 +276,7 @@ export function ReportsView({
               placeholder="Search payee, code, note..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-8 pr-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-hidden dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-100"
+              className="w-full rounded-md border border-slate-200 bg-slate-50/70 pl-8 pr-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-hidden dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-100"
             />
           </div>
 
@@ -284,7 +284,7 @@ export function ReportsView({
             type="button"
             onClick={() => window.print()}
             title="Print or save as PDF"
-            className="inline-flex items-center space-x-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+            className="inline-flex items-center space-x-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
           >
             <Printer className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Print Report</span>
@@ -313,7 +313,7 @@ export function ReportsView({
           >
             <DollarSign className="h-4 w-4" />
             <span>Detailed Expenses Ledger</span>
-            <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-mono text-slate-600 dark:text-slate-300">
+            <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-mono text-slate-600 dark:text-slate-300">
               {filteredExpenses.length}
             </span>
           </button>
@@ -329,7 +329,7 @@ export function ReportsView({
           >
             <AlertCircle className="h-4 w-4" />
             <span>Unpaid Dues & Payables</span>
-            <span className="rounded-full bg-rose-500/10 px-2 py-0.5 text-[10px] font-mono text-rose-600 dark:text-rose-400 font-bold">
+            <span className="rounded bg-rose-500/10 px-2 py-0.5 text-[10px] font-mono text-rose-600 dark:text-rose-400 font-bold">
               {filteredInvoices.filter((i) => parseFloat(i.outstandingBalance) > 0).length +
                 contractors.filter((c) => parseFloat(c.outstandingBalance) > 0).length}
             </span>
@@ -346,7 +346,7 @@ export function ReportsView({
           >
             <Layers className="h-4 w-4" />
             <span>Category Summary</span>
-            <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-mono text-slate-600 dark:text-slate-300">
+            <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-mono text-slate-600 dark:text-slate-300">
               {categoryStats.length}
             </span>
           </button>
@@ -360,7 +360,7 @@ export function ReportsView({
 
       {/* TAB 1: Detailed Expenses Ledger with Date & Time & Edit Amount Option */}
       {activeTab === 'expenses' && (
-        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+        <Card className="rounded-md border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
           <CardHeader className="pb-3 flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
             <div className="space-y-0.5">
               <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
@@ -456,7 +456,7 @@ export function ReportsView({
 
       {/* TAB 2: Unpaid Dues & Payables Ledger with Date & Time & Edit Option */}
       {activeTab === 'dues' && (
-        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+        <Card className="rounded-md border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
           <CardHeader className="pb-3 flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
             <div className="space-y-0.5">
               <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
@@ -534,7 +534,7 @@ export function ReportsView({
                                 <Link
                                   href={`/payments?supplierId=${inv.supplierId}&invoiceId=${inv.id}`}
                                   title="Pay now"
-                                  className="flex h-7 px-2 items-center space-x-1 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-[11px] font-semibold transition-colors"
+                                  className="flex h-7 px-2 items-center space-x-1 rounded-md text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-[11px] font-semibold transition-colors"
                                 >
                                   <CreditCard className="h-3 w-3" />
                                   <span>Pay</span>
@@ -604,7 +604,7 @@ export function ReportsView({
 
       {/* TAB 3: Category Summary Table with % and Averages */}
       {activeTab === 'categories' && (
-        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
+        <Card className="rounded-md border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
           <CardHeader className="pb-3 flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
             <div className="space-y-0.5">
               <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">

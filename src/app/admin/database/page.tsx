@@ -1,5 +1,4 @@
 import React from 'react';
-import { AppShell } from '@/components/layout/app-shell';
 import { AuthService } from '@/lib/auth/auth-service';
 import { DatabaseFactory, type DatabaseProvider } from '@/lib/db/factory';
 import { testDatabaseConnectionAction, switchDatabaseProviderAction } from '@/app/actions/admin-actions';
@@ -38,15 +37,15 @@ export default async function DatabaseSettingsPage() {
     : 'Not configured in environment variables';
 
   return (
-    <AppShell>
+    <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center space-x-2.5">
-              <Database className="h-6 w-6 text-emerald-500" />
+            <h1 className="text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white flex items-center space-x-2.5">
+              <Database className="h-6 w-6 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>Database Settings</span>
             </h1>
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center rounded bg-[#7047EB]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#7047EB] dark:bg-[#7047EB]/20 dark:text-purple-300 border border-[#EDE9FE] dark:border-[#262442]">
               PostgreSQL
             </span>
           </div>
@@ -58,16 +57,16 @@ export default async function DatabaseSettingsPage() {
 
       {/* Active Database Health Card */}
       <div
-        className={`rounded-2xl border p-5 shadow-xs backdrop-blur-md transition-all ${
+        className={`rounded-md border p-5 shadow-xs backdrop-blur-md transition-all ${
           health.status === 'healthy'
-            ? 'border-emerald-500/30 bg-emerald-50/60 dark:border-emerald-500/20 dark:bg-emerald-950/20'
+            ? 'border-[#7047EB]/30 bg-emerald-50/60 dark:border-[#7047EB]/20 dark:bg-emerald-950/20'
             : 'border-rose-500/30 bg-rose-50/60 dark:border-rose-500/20 dark:bg-rose-950/20'
         }`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start space-x-3.5">
             <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-xs mt-0.5 ${
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md shadow-xs mt-0.5 ${
                 health.status === 'healthy'
                   ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                   : 'bg-rose-500/20 text-rose-600 dark:text-rose-400'
@@ -81,7 +80,7 @@ export default async function DatabaseSettingsPage() {
             </div>
             <div className="space-y-1">
               <div className="flex items-center space-x-2.5">
-                <span className="text-base font-bold text-slate-900 dark:text-slate-100 capitalize">
+                <span className="text-base font-bold text-[#1C1938] dark:text-white capitalize">
                   Active Provider: {health.provider} PostgreSQL
                 </span>
                 <Badge
@@ -116,12 +115,12 @@ export default async function DatabaseSettingsPage() {
       {/* Provider Details & Dual Integration Panels */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Local PostgreSQL Environment */}
-        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
-          <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800/80">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
+          <CardHeader className="pb-3 border-b border-[#EDE9FE] dark:border-[#222038]">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2.5">
-                <Server className="h-4 w-4 text-emerald-500" />
-                <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                <Server className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
+                <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white">
                   Development: Local PostgreSQL
                 </CardTitle>
               </div>
@@ -140,7 +139,7 @@ export default async function DatabaseSettingsPage() {
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Masked Connection String
               </label>
-              <Input value={localConnString} readOnly className="text-xs font-mono bg-slate-50/70 dark:bg-slate-900/60" />
+              <Input value={localConnString} readOnly className="text-xs font-mono bg-slate-50/70 dark:bg-[#161426]" />
             </div>
 
             <div className="text-xs text-slate-500 space-y-1">
@@ -165,12 +164,12 @@ export default async function DatabaseSettingsPage() {
         </Card>
 
         {/* Supabase Production Environment */}
-        <Card className="rounded-2xl border border-slate-200/70 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#11131b]/95">
-          <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800/80">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
+          <CardHeader className="pb-3 border-b border-[#EDE9FE] dark:border-[#222038]">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2.5">
                 <Zap className="h-4 w-4 text-teal-500" />
-                <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white">
                   Production: Supabase PostgreSQL
                 </CardTitle>
               </div>
@@ -189,7 +188,7 @@ export default async function DatabaseSettingsPage() {
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Masked Connection String
               </label>
-              <Input value={supabaseConnString} readOnly className="text-xs font-mono bg-slate-50/70 dark:bg-slate-900/60" />
+              <Input value={supabaseConnString} readOnly className="text-xs font-mono bg-slate-50/70 dark:bg-[#161426]" />
             </div>
 
             <div className="text-xs text-slate-500 space-y-1">
@@ -207,7 +206,7 @@ export default async function DatabaseSettingsPage() {
                 <Button
                   type="submit"
                   disabled={!supabaseConnConfigured}
-                  className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold shadow-md shadow-emerald-600/20 text-xs"
+                  className="w-full h-10 rounded-md bg-[#7047EB] hover:bg-[#5E35DC] text-white font-semibold shadow-md shadow-xs text-xs"
                 >
                   <ArrowRightLeft className="mr-1.5 h-4 w-4" />
                   <span>Switch Active Provider to Supabase</span>
@@ -219,7 +218,7 @@ export default async function DatabaseSettingsPage() {
       </div>
 
       {/* Non-Negotiable Data Separation Notice */}
-      <div className="rounded-2xl border border-amber-500/25 bg-amber-50/60 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
+      <div className="rounded-md border border-amber-500/25 bg-amber-50/60 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
         <div className="flex items-start space-x-3 text-xs text-amber-900 dark:text-amber-200">
           <ShieldAlert className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
           <div className="space-y-1">
@@ -232,6 +231,6 @@ export default async function DatabaseSettingsPage() {
           </div>
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }

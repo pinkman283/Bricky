@@ -1,5 +1,4 @@
 import React from 'react';
-import { AppShell } from '@/components/layout/app-shell';
 import { ProjectRepository } from '@/lib/db/repositories/project-repository';
 import { getActiveProject } from '@/lib/project/active-project';
 import { createPhaseAction, updatePhaseStatusAction } from '@/app/actions/construction-actions';
@@ -69,15 +68,15 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
     : 0;
 
   return (
-    <AppShell>
+    <>
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
           <div className="flex items-center space-x-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <h1 className="text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white">
               Phases
             </h1>
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center rounded bg-[#7047EB]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#7047EB] dark:bg-[#7047EB]/20 dark:text-purple-300 border border-[#EDE9FE] dark:border-[#262442]">
               {phases.length} Phases
             </span>
           </div>
@@ -91,9 +90,9 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
           <div className="flex items-center space-x-2">
             <Link
               href="/projects"
-              className="inline-flex items-center space-x-2 rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900 dark:border-white/10 dark:bg-slate-900/80 dark:text-slate-200 transition-colors"
+              className="inline-flex items-center space-x-2 rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900 dark:border-[#222038] dark:bg-[#131221] dark:text-slate-200 transition-colors"
             >
-              <Building2 className="h-3.5 w-3.5 text-emerald-500" />
+              <Building2 className="h-3.5 w-3.5 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>{activeProject.name}</span>
               <ArrowRight className="h-3 w-3 text-slate-400" />
             </Link>
@@ -104,16 +103,16 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
       {/* 4 Overview Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Planned Phased Budget */}
-        <Card className="rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-5 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Total Budget
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#7047EB]/10 text-[#7047EB] dark:bg-[#7047EB]/20 dark:text-purple-300 border border-[#EDE9FE] dark:border-[#262442]">
               <Building2 className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
+          <p className="mt-3 text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white tabular-nums">
             {formatCurrency(totalPlannedBudget.toFixed(2))}
           </p>
           <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
@@ -122,16 +121,16 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
         </Card>
 
         {/* Actual Spend */}
-        <Card className="rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-5 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Total Spent
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
               <TrendingDown className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
+          <p className="mt-3 text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white tabular-nums">
             {formatCurrency(totalActualSpend.toFixed(2))}
           </p>
           <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
@@ -140,16 +139,16 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
         </Card>
 
         {/* Remaining Phase Budget */}
-        <Card className="rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-5 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Remaining
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
               <CheckCircle2 className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
+          <p className="mt-3 text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white tabular-nums">
             {formatCurrency(remainingBudget.toFixed(2))}
           </p>
           <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
@@ -158,17 +157,17 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
         </Card>
 
         {/* Milestone Execution Status */}
-        <Card className="rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95">
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 p-5 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Progress ({completionPercentage}%)
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
               <Clock className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline space-x-2">
-            <span className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 tabular-nums">
+            <span className="text-2xl font-bold tracking-tight text-[#1C1938] dark:text-white tabular-nums">
               {completedCount}
             </span>
             <span className="text-xs font-medium text-emerald-600">Done</span>
@@ -197,12 +196,12 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
       {/* Main Grid: Phase Table (2 cols) & Add Milestone (1 col) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Phases Table */}
-        <Card className="lg:col-span-2 rounded-2xl border border-slate-200/80 bg-white/95 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95 overflow-hidden">
-          <CardHeader className="pb-4 border-b border-slate-100 dark:border-white/[0.04]">
+        <Card className="lg:col-span-2 rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221] overflow-hidden">
+          <CardHeader className="pb-4 border-b border-[#EDE9FE] dark:border-[#201E35]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
-                <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-                  <Layers className="h-4 w-4 text-emerald-500" />
+                <CardTitle className="text-base font-bold text-[#1C1938] dark:text-white flex items-center space-x-2">
+                  <Layers className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
                   <span>{activeProject?.name || 'Project'} Phases</span>
                 </CardTitle>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -211,10 +210,10 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
               </div>
 
               <div className="flex items-center space-x-2">
-                <span className="rounded-lg bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
+                <span className="rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 border border-[#7047EB]/20 whitespace-nowrap">
                   {completedCount} / {phases.length} Completed
                 </span>
-                <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-mono font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 whitespace-nowrap">
+                <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-mono font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-[#EDE9FE] dark:border-[#222038] dark:border-slate-700/80 whitespace-nowrap">
                   {activeProject?.code || 'PRJ'}
                 </span>
               </div>
@@ -225,7 +224,7 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="border-b border-slate-200/80 dark:border-white/[0.06] bg-slate-50/70 dark:bg-slate-900/40 hover:bg-transparent">
+                  <TableRow className="border-b border-[#EDE9FE] dark:border-[#222038] bg-slate-50/70 dark:bg-slate-900/40 hover:bg-transparent">
                     <TableHead className="w-10 text-center font-bold text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">#</TableHead>
                     <TableHead className="w-24 font-bold text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Code</TableHead>
                     <TableHead className="font-bold text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Phase Name</TableHead>
@@ -249,7 +248,7 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
                       return (
                         <TableRow
                           key={phase.id}
-                          className="border-b border-slate-100 dark:border-white/[0.04] hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors"
+                          className="border-b border-[#EDE9FE] dark:border-[#201E35] hover:bg-[#FBFBFF] dark:bg-[#161426] dark:hover:bg-white/[0.02] transition-colors"
                         >
                           {/* Sequence Number */}
                           <TableCell className="text-center font-mono text-xs font-semibold text-slate-400 w-10">
@@ -258,20 +257,20 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
 
                           {/* Phase Code: Non-breaking */}
                           <TableCell className="w-24 whitespace-nowrap">
-                            <span className="inline-flex items-center rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-mono font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70 whitespace-nowrap">
+                            <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-mono font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-[#EDE9FE] dark:border-[#222038] dark:border-slate-700/70 whitespace-nowrap">
                               {phase.code}
                             </span>
                           </TableCell>
 
                           {/* Phase Name */}
                           <TableCell>
-                            <span className="font-semibold text-xs text-slate-900 dark:text-slate-100">
+                            <span className="font-semibold text-xs text-[#1C1938] dark:text-white">
                               {phase.name}
                             </span>
                           </TableCell>
 
                           {/* Planned Budget: Non-breaking currency */}
-                          <TableCell className="w-32 text-right font-mono font-semibold text-xs text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
+                          <TableCell className="w-32 text-right font-mono font-semibold text-xs text-[#1C1938] dark:text-white tabular-nums whitespace-nowrap">
                             {formatCurrency(phase.plannedBudget)}
                           </TableCell>
 
@@ -292,10 +291,10 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
                           <TableCell className="w-32 text-center whitespace-nowrap">
                             <span
                               className={cn(
-                                'inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0 border',
-                                phase.status === 'completed' && 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
+                                'inline-flex items-center rounded px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0 border',
+                                phase.status === 'completed' && 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-[#7047EB]/20',
                                 phase.status === 'in_progress' && 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20',
-                                phase.status === 'pending' && 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border-slate-200/80 dark:border-slate-700/80'
+                                phase.status === 'pending' && 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border-[#EDE9FE] dark:border-[#222038] dark:border-slate-700/80'
                               )}
                             >
                               <span
@@ -320,7 +319,7 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
                                   <button
                                     type="submit"
                                     title="Start Phase"
-                                    className="inline-flex items-center space-x-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 active:scale-95 transition-all cursor-pointer"
+                                    className="inline-flex items-center space-x-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 active:scale-95 transition-all cursor-pointer"
                                   >
                                     <PlayCircle className="h-3 w-3" />
                                     <span>Start</span>
@@ -336,7 +335,7 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
                                     <button
                                       type="submit"
                                       title="Mark Complete"
-                                      className="inline-flex items-center space-x-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 active:scale-95 transition-all cursor-pointer"
+                                      className="inline-flex items-center space-x-1 rounded-md border border-[#7047EB]/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 active:scale-95 transition-all cursor-pointer"
                                     >
                                       <Check className="h-3 w-3 stroke-[2.5]" />
                                       <span>Done</span>
@@ -348,7 +347,7 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
                                     <button
                                       type="submit"
                                       title="Reset to Pending"
-                                      className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                                      className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors cursor-pointer"
                                     >
                                       <RotateCcw className="h-3 w-3" />
                                     </button>
@@ -368,7 +367,7 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
                                     <button
                                       type="submit"
                                       title="Reopen Phase"
-                                      className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                                      className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors cursor-pointer"
                                     >
                                       <RotateCcw className="h-3 w-3" />
                                     </button>
@@ -377,7 +376,7 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
                               )}
 
                               {/* Delete Phase Button */}
-                              <div className="border-l border-slate-200/80 dark:border-white/10 pl-1.5 ml-0.5">
+                              <div className="border-l border-[#EDE9FE] dark:border-[#222038] pl-1.5 ml-0.5">
                                 <DeletePhaseButton phaseId={phase.id} phaseName={phase.name} />
                               </div>
                             </div>
@@ -393,10 +392,10 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
         </Card>
 
         {/* Add Phase Form */}
-        <Card className="rounded-2xl border border-slate-200/80 bg-white/95 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0e111a]/95 h-fit">
-          <CardHeader className="pb-3 border-b border-slate-100 dark:border-white/[0.04]">
-            <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-              <Plus className="h-4 w-4 text-emerald-500" />
+        <Card className="rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white/95 shadow-xs backdrop-blur-md dark:border-[#222038] dark:bg-[#131221] h-fit">
+          <CardHeader className="pb-3 border-b border-[#EDE9FE] dark:border-[#201E35]">
+            <CardTitle className="text-sm font-bold text-[#1C1938] dark:text-white flex items-center space-x-2">
+              <Plus className="h-4 w-4 text-[#7047EB] dark:text-[#7C55F8]" />
               <span>Add Phase</span>
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
@@ -459,7 +458,7 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
 
                 <Button
                   type="submit"
-                  className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold shadow-md shadow-emerald-600/20 text-xs mt-2"
+                  className="w-full h-10 rounded-md bg-[#7047EB] hover:bg-[#5E35DC] text-white font-semibold shadow-md shadow-xs text-xs mt-2"
                 >
                   <Plus className="mr-1.5 h-4 w-4" />
                   <span>Add Phase</span>
@@ -473,6 +472,6 @@ export default async function PhasesPage({ searchParams }: PhasesPageProps) {
           </CardContent>
         </Card>
       </div>
-    </AppShell>
+    </>
   );
 }

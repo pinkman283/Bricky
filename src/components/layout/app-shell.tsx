@@ -22,8 +22,8 @@ export async function AppShell({ children }: AppShellProps) {
 
   return (
     <SidebarProvider>
-      <div className="flex h-screen w-full overflow-hidden bg-[#f8fafc] dark:bg-[#090a0f] text-slate-900 dark:text-slate-100 selection:bg-emerald-500 selection:text-white">
-        {/* Animated Collapsible Sidebar */}
+      <div className="flex h-screen w-full overflow-hidden bg-[#F7F6FD] dark:bg-[#0C0A18] text-[#1C1938] dark:text-[#F4F2FF] selection:bg-[#7047EB] selection:text-white">
+        {/* Sleek Collapsible Sidebar */}
         <Sidebar
           appName={branding.appName}
           logoUrl={branding.logoUrl}
@@ -33,8 +33,9 @@ export async function AppShell({ children }: AppShellProps) {
         {/* Main Content Area */}
         <div className="flex flex-1 flex-col overflow-hidden relative min-w-0">
           {/* Subtle Ambient Radial Light */}
-          <div className="absolute top-0 right-1/4 w-[500px] h-[250px] bg-gradient-to-b from-emerald-500/5 via-teal-500/3 to-transparent blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-1/4 w-[500px] h-[200px] bg-gradient-to-b from-[#7047EB]/5 via-[#B4A6F7]/3 to-transparent blur-3xl pointer-events-none" />
 
+          {/* Clean, Unified Top Nav */}
           <TopNav
             user={user}
             activeProject={projectData.activeProject}
@@ -42,7 +43,7 @@ export async function AppShell({ children }: AppShellProps) {
             provider={provider}
           />
 
-          <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 md:px-8 md:py-8">
+          <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 md:px-8">
             <div className="mx-auto max-w-7xl space-y-6 animate-fade-in">
               {children}
             </div>

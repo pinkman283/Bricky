@@ -1,49 +1,67 @@
 @import "tailwindcss";
 
+@theme {
+  --radius-xs: 4.5px;
+  --radius-sm: 6.5px;
+  --radius-md: 9px;
+  --radius-lg: 11px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius: 7px;
+}
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
 @layer base {
   :root {
-    --background: #f8fafc;
-    --foreground: #0f172a;
+    --background: #f7f6fd;
+    --foreground: #1c1938;
     --card: #ffffff;
-    --card-foreground: #0f172a;
+    --card-foreground: #1c1938;
     --popover: #ffffff;
-    --popover-foreground: #0f172a;
-    --primary: #059669;
+    --popover-foreground: #1c1938;
+    --primary: #7047eb;
     --primary-foreground: #ffffff;
-    --secondary: #f1f5f9;
-    --secondary-foreground: #0f172a;
-    --muted: #f8fafc;
-    --muted-foreground: #64748b;
-    --accent: #f1f5f9;
-    --accent-foreground: #0f172a;
-    --destructive: #ef4444;
+    --primary-hover: #5e35dc;
+    --primary-light: #ede9fe;
+    --accent-purple: #b4a6f7;
+    --secondary: #f4f2ff;
+    --secondary-foreground: #1c1938;
+    --muted: #f4f2ff;
+    --muted-foreground: #6b6982;
+    --accent: #f4f2ff;
+    --accent-foreground: #7047eb;
+    --destructive: #f43f5e;
     --destructive-foreground: #ffffff;
-    --border: #e2e8f0;
-    --input: #e2e8f0;
-    --ring: #059669;
-    --radius: 0.75rem;
+    --border: #ede9fe;
+    --input: #e4e0fb;
+    --ring: #7047eb;
+    --radius: 7px;
   }
 
-  .dark {
-    --background: #090a0f;
-    --foreground: #f8fafc;
-    --card: #11131a;
-    --card-foreground: #f8fafc;
-    --popover: #11131a;
-    --popover-foreground: #f8fafc;
-    --primary: #10b981;
-    --primary-foreground: #090a0f;
-    --secondary: #1e2230;
-    --secondary-foreground: #f8fafc;
-    --muted: #1e2230;
-    --muted-foreground: #94a3b8;
-    --accent: #1e2230;
-    --accent-foreground: #f8fafc;
-    --destructive: #7f1d1d;
-    --destructive-foreground: #f8fafc;
-    --border: #232838;
-    --input: #232838;
-    --ring: #10b981;
+  .dark, [data-theme="dark"] {
+    --background: #0d0c16;
+    --foreground: #f6f5fe;
+    --card: #131221;
+    --card-foreground: #f6f5fe;
+    --popover: #131221;
+    --popover-foreground: #f6f5fe;
+    --primary: #7c55f8;
+    --primary-foreground: #ffffff;
+    --primary-hover: #8e6bf7;
+    --primary-light: #1e1b38;
+    --accent-purple: #c4b5fd;
+    --secondary: #1a182b;
+    --secondary-foreground: #f6f5fe;
+    --muted: #1a182b;
+    --muted-foreground: #9a96b6;
+    --accent: #1e1b38;
+    --accent-foreground: #c4b5fd;
+    --destructive: #f43f5e;
+    --destructive-foreground: #ffffff;
+    --border: #222038;
+    --input: #222038;
+    --ring: #7c55f8;
   }
 
   * {
@@ -53,12 +71,91 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
-    letter-spacing: -0.011em;
+    letter-spacing: -0.012em;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   select, input, textarea, button {
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
   }
+}
+
+/* ==========================================================================
+   Smooth 60fps Native View Transitions (Theme Switching)
+   GPU-Accelerated Circular Wipe & Butter-Smooth Cross-Fade
+   ========================================================================== */
+
+/* Prevent Chromium blend mode artifacts and isolation issues */
+::view-transition-image-pair(root) {
+  isolation: isolate;
+}
+
+::view-transition-group(root) {
+  animation: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal !important;
+  height: 100%;
+  overflow: clip;
+}
+
+/* Old screen stays 100% stable and fully opaque underneath (no transparency dips) */
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+/* New screen reveals smoothly on top with hardware-accelerated clip path */
+::view-transition-new(root) {
+  z-index: 999999;
+  will-change: clip-path;
+}
+
+/* Fallback pure cross-fade when no spatial origin is provided */
+.theme-fade-transition::view-transition-new(root) {
+  animation: theme-fade-in 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes theme-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Disable live DOM CSS property transitions and pause keyframes during capture to eliminate post-transition snap/flick */
+html.theme-transition-lock,
+html.theme-transition-lock *,
+html.theme-transition-lock *::before,
+html.theme-transition-lock *::after {
+  transition: none !important;
+  animation-play-state: paused !important;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+    animation-name: none !important;
+  }
+}
+
+/* Fallback for legacy browsers without document.startViewTransition */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: background-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+              color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition-delay: 0s !important;
 }
 
 /* Keyframe Animations */
@@ -76,7 +173,7 @@
 @keyframes scaleIn {
   from {
     opacity: 0;
-    transform: scale(0.97);
+    transform: scale(0.98);
   }
   to {
     opacity: 1;
@@ -90,17 +187,17 @@
     transform: scale(1);
   }
   50% {
-    opacity: 0.4;
-    transform: scale(0.92);
+    opacity: 0.5;
+    transform: scale(0.96);
   }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-scale-in {
-  animation: scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-pulse-glow {
@@ -111,30 +208,53 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Modern Card Glow & Transitions */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+/* Crisp Modern Cards */
+.finset-card {
+  background: #ffffff;
+  border-radius: 9px;
+  border: 1px solid #ede9fe;
+  box-shadow: 0 4px 16px -4px rgba(112, 71, 235, 0.04), 0 1px 3px -1px rgba(0, 0, 0, 0.02);
 }
 
-.dark .glass-panel {
-  background: rgba(17, 19, 26, 0.85);
+.dark .finset-card, [data-theme="dark"] .finset-card {
+  background: #131221;
+  border-color: #222038;
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.5);
 }
 
-.card-hover-lift {
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+.finset-card-hover {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.card-hover-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.08), 0 4px 10px -4px rgba(0, 0, 0, 0.03);
+.finset-card-hover:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 24px -8px rgba(112, 71, 235, 0.08), 0 2px 6px -2px rgba(0, 0, 0, 0.03);
+}
+
+.dark .finset-card-hover:hover, [data-theme="dark"] .finset-card-hover:hover {
+  box-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.7);
+}
+
+.finset-pill-active {
+  background-color: #7047eb;
+  color: #ffffff;
+  border-radius: 7px;
+  box-shadow: 0 2px 8px 0 rgba(112, 71, 235, 0.25);
+}
+
+.finset-table-header {
+  background-color: #f4f2ff;
+  border-radius: 7px;
+}
+
+.dark .finset-table-header, [data-theme="dark"] .finset-table-header {
+  background-color: #1a182b;
 }
 
 /* Minimal Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -142,14 +262,14 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
+  background: #d8d3f8;
+  border-radius: 7px;
 }
 
-.dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+.dark ::-webkit-scrollbar-thumb, [data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #2a2745;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #b4a6f7;
 }

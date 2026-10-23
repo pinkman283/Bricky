@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSidebar } from './sidebar-context';
+import { logoutAction } from '@/app/actions/auth-actions';
 import {
   LayoutDashboard,
   Building2,
@@ -29,12 +30,13 @@ import {
   Database,
   HardDrive,
   History,
-  ChevronRight,
   ChevronDown,
   ChevronsLeft,
   ChevronsRight,
   PanelLeftClose,
-  PanelLeft,
+  HelpCircle,
+  LogOut,
+  User,
   X,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/auth/types';
@@ -57,6 +59,7 @@ interface NavItem {
 interface NavSection {
   id: string;
   title: string;
+  icon: React.ElementType;
   items: NavItem[];
   adminOnly?: boolean;
 }
@@ -75,27 +78,34 @@ export function Sidebar({
     closeMobile,
   } = useSidebar();
 
-  // Accordion state for collapsible sections in expanded mode
-  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+  // Industry Standard Accordion: exactly ONE open at a time; null = all closed by default
+  const [openSectionId, setOpenSectionId] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
 
+  // Restore sidebar scroll position if available
+  useEffect(() => {
+    if (typeof window !== 'undefined' && navRef.current) {
+      const savedScroll = sessionStorage.getItem('bricky_sidebar_scroll');
+      if (savedScroll) {
+        navRef.current.scrollTop = Number(savedScroll);
+      }
+    }
+  }, []);
+
+  const handleNavScroll = (e: React.UIEvent<HTMLElement>) => {
+    sessionStorage.setItem('bricky_sidebar_scroll', String(e.currentTarget.scrollTop));
+  };
+
+  // Single Accordion Toggle: clicking open section closes it; clicking another closes prev and opens new
   const toggleSection = (id: string) => {
-    setCollapsedSections((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
+    setOpenSectionId((prev) => (prev === id ? null : id));
   };
 
   const sections: NavSection[] = [
     {
-      id: 'overview',
-      title: 'Overview',
-      items: [
-        { title: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-      ],
-    },
-    {
       id: 'construction',
       title: 'Construction',
+      icon: Building2,
       items: [
         { title: 'Projects', href: '/projects', icon: Building2 },
         { title: 'Phases', href: '/phases', icon: Layers },
@@ -106,6 +116,7 @@ export function Sidebar({
     {
       id: 'financials',
       title: 'Financials',
+      icon: Receipt,
       items: [
         { title: 'Expenses', href: '/expenses', icon: Receipt },
         { title: 'Purchases', href: '/purchases', icon: ShoppingCart },
@@ -118,6 +129,7 @@ export function Sidebar({
     {
       id: 'accounting',
       title: 'Accounting',
+      icon: BookOpen,
       items: [
         { title: 'Chart of Accounts', href: '/accounting/accounts', icon: BookOpen },
         { title: 'Journal Entries', href: '/accounting/journals', icon: FileSpreadsheet },
@@ -127,14 +139,16 @@ export function Sidebar({
     },
     {
       id: 'intelligence',
-      title: 'Reports',
+      title: 'Reports & Analytics',
+      icon: BarChart3,
       items: [
-        { title: 'Reports', href: '/reports', icon: BarChart3 },
+        { title: 'Analytics', href: '/reports', icon: BarChart3 },
       ],
     },
     {
       id: 'admin',
       title: 'Administration',
+      icon: Shield,
       adminOnly: true,
       items: [
         { title: 'Status', href: '/admin', icon: Shield, roles: ['super_admin', 'admin'] },
@@ -150,47 +164,165 @@ export function Sidebar({
 
   const isAdmin = userRole === 'super_admin' || userRole === 'admin';
 
-  // Render navigation links list (shared by mobile and desktop)
+  // Navigation Links List
   const renderNavList = (isCompact: boolean) => (
-    <nav aria-label="Main Navigation" className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
+    <nav
+      ref={navRef}
+      onScroll={handleNavScroll}
+      aria-label="Main Navigation"
+      className="flex-1 overflow-y-auto px-2 py-2.5 space-y-2 select-none"
+    >
+      {/* 1. Primary Top Direct Link: Dashboard */}
+      <div className="relative group">
+        <Link
+          href="/dashboard"
+          onClick={closeMobile}
+          aria-current={pathname === '/dashboard' ? 'page' : undefined}
+          className={cn(
+            'relative flex items-center transition-all duration-150 font-medium',
+            isCompact
+              ? 'h-8.5 w-8.5 mx-auto justify-center rounded-md'
+              : 'h-8 px-2.5 justify-start text-xs rounded-md',
+            pathname === '/dashboard'
+              ? 'bg-[#7047EB] dark:bg-[#7C55F8] text-white font-semibold shadow-xs'
+              : 'text-slate-600 hover:text-[#7047EB] hover:bg-[#F5F3FF] dark:text-slate-300 dark:hover:text-[#B4A6F7] dark:hover:bg-[#1A182B]'
+          )}
+        >
+          <div className={cn('flex items-center min-w-0', !isCompact && 'space-x-2.5')}>
+            <LayoutDashboard
+              className={cn(
+                'h-3.5 w-3.5 shrink-0 transition-colors',
+                pathname === '/dashboard'
+                  ? 'text-white'
+                  : 'text-slate-400 group-hover:text-[#7047EB] dark:group-hover:text-[#B4A6F7]'
+              )}
+            />
+            {!isCompact && <span className="truncate">Dashboard</span>}
+          </div>
+        </Link>
+
+        {/* Tooltip in Rail Mode */}
+        {isCompact && (
+          <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2 z-50 hidden group-hover:flex items-center">
+            <div className="rounded-md border border-[#EDE9FE] bg-white px-2 py-1 text-xs font-semibold text-slate-900 shadow-md dark:border-[#222038] dark:bg-[#131221] dark:text-white whitespace-nowrap">
+              Dashboard
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Subtle Divider */}
+      <div className="px-1 py-0.5">
+        <div className="h-px bg-[#EDE9FE] dark:bg-[#201E35]" />
+      </div>
+
+      {/* 2. Collapsible Category Dropdowns (One Open At A Time, All Closed By Default) */}
       {sections.map((section) => {
         if (section.adminOnly && !isAdmin) return null;
 
-        const isSectionCollapsed = !!collapsedSections[section.id];
+        const isSectionOpen = openSectionId === section.id;
+        const SectionIcon = section.icon;
 
         return (
-          <div key={section.id} className="space-y-1">
-            {/* Section Header */}
+          <div key={section.id} className="space-y-0.5">
+            {/* Section Header Button */}
             {!isCompact ? (
               <button
                 type="button"
                 onClick={() => toggleSection(section.id)}
-                className="flex w-full items-center justify-between px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:text-slate-300 transition-colors group cursor-pointer"
-                aria-expanded={!isSectionCollapsed}
+                className={cn(
+                  'flex w-full items-center justify-between px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors group cursor-pointer select-none',
+                  isSectionOpen
+                    ? 'text-[#7047EB] dark:text-[#B4A6F7] bg-[#F5F3FF] dark:bg-[#1A182B]'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-[#F5F3FF]/50 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-[#161426]'
+                )}
+                aria-expanded={isSectionOpen}
               >
-                <span>{section.title}</span>
+                <div className="flex items-center space-x-2 min-w-0">
+                  <SectionIcon
+                    className={cn(
+                      'h-3.5 w-3.5 shrink-0 transition-colors',
+                      isSectionOpen
+                        ? 'text-[#7047EB] dark:text-[#B4A6F7]'
+                        : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300'
+                    )}
+                  />
+                  <span className="truncate">{section.title}</span>
+                </div>
                 <ChevronDown
                   className={cn(
-                    'h-3 w-3 text-slate-500 transition-transform duration-200 group-hover:text-slate-300',
-                    isSectionCollapsed && '-rotate-90'
+                    'h-3.5 w-3.5 shrink-0 transition-transform duration-200',
+                    isSectionOpen
+                      ? 'text-[#7047EB] dark:text-[#B4A6F7] rotate-0'
+                      : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 -rotate-90'
                   )}
                 />
               </button>
             ) : (
-              <div className="my-2 px-1">
-                <div className="h-px bg-slate-800/80" />
+              <div className="my-1.5 px-1">
+                <div className="h-px bg-[#EDE9FE] dark:bg-[#201E35]" />
               </div>
             )}
 
-            {/* Section Items */}
-            {(!isSectionCollapsed || isCompact) && (
+            {/* Section Items (Animated Collapsible for Expanded Mode, Rail Icons for Compact Mode) */}
+            {!isCompact ? (
+              <AnimatePresence initial={false}>
+                {isSectionOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.18, ease: 'easeInOut' }}
+                    className="overflow-hidden pl-2.5 ml-2 border-l border-[#EDE9FE] dark:border-[#201E35] space-y-0.5 mt-0.5"
+                  >
+                    {section.items.map((item) => {
+                      if (item.roles && !item.roles.includes(userRole)) return null;
+
+                      const isActive =
+                        pathname === item.href ||
+                        (item.href !== '/dashboard' &&
+                          item.href !== '/admin' &&
+                          pathname.startsWith(`${item.href}/`));
+
+                      const Icon = item.icon;
+
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={closeMobile}
+                          aria-current={isActive ? 'page' : undefined}
+                          className={cn(
+                            'relative flex items-center h-7.5 px-2 text-xs rounded-md transition-all font-medium',
+                            isActive
+                              ? 'bg-[#7047EB] dark:bg-[#7C55F8] text-white font-semibold shadow-2xs'
+                              : 'text-slate-500 hover:text-[#7047EB] hover:bg-[#F5F3FF] dark:text-slate-400 dark:hover:text-[#B4A6F7] dark:hover:bg-[#1A182B]'
+                          )}
+                        >
+                          <Icon
+                            className={cn(
+                              'h-3 w-3 shrink-0 mr-2 transition-colors',
+                              isActive ? 'text-white' : 'text-slate-400'
+                            )}
+                          />
+                          <span className="truncate">{item.title}</span>
+                        </Link>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            ) : (
+              /* In Compact Rail Mode: Show All Items as Icons with Tooltips */
               <div className="space-y-0.5">
                 {section.items.map((item) => {
                   if (item.roles && !item.roles.includes(userRole)) return null;
 
                   const isActive =
                     pathname === item.href ||
-                    (item.href !== '/dashboard' && pathname.startsWith(item.href));
+                    (item.href !== '/dashboard' &&
+                      item.href !== '/admin' &&
+                      pathname.startsWith(`${item.href}/`));
 
                   const Icon = item.icon;
 
@@ -201,49 +333,26 @@ export function Sidebar({
                         onClick={closeMobile}
                         aria-current={isActive ? 'page' : undefined}
                         className={cn(
-                          'relative flex items-center rounded-xl transition-all duration-150',
-                          isCompact
-                            ? 'h-10 w-10 mx-auto justify-center'
-                            : 'h-9 px-2.5 justify-between text-xs font-medium',
+                          'relative flex items-center h-8.5 w-8.5 mx-auto justify-center rounded-md transition-all duration-150 font-medium',
                           isActive
-                            ? 'bg-emerald-500/15 text-emerald-400 font-semibold shadow-xs'
-                            : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
+                            ? 'bg-[#7047EB] dark:bg-[#7C55F8] text-white font-semibold shadow-xs'
+                            : 'text-slate-500 hover:text-[#7047EB] hover:bg-[#F5F3FF] dark:text-slate-400 dark:hover:text-[#B4A6F7] dark:hover:bg-[#1A182B]'
                         )}
                       >
-                        {/* Left Active Accent Bar in full view */}
-                        {isActive && !isCompact && (
-                          <motion.div
-                            layoutId="sidebar-active-bar"
-                            className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-emerald-400"
-                            transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-                          />
-                        )}
-
-                        <div className={cn('flex items-center min-w-0', !isCompact && 'space-x-2.5')}>
-                          <Icon
-                            className={cn(
-                              'h-4 w-4 shrink-0 transition-colors',
-                              isActive ? 'text-emerald-400' : 'text-slate-400 group-hover:text-slate-200'
-                            )}
-                          />
-                          {!isCompact && (
-                            <span className="truncate">{item.title}</span>
+                        <Icon
+                          className={cn(
+                            'h-3.5 w-3.5 shrink-0 transition-colors',
+                            isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#7047EB] dark:group-hover:text-[#B4A6F7]'
                           )}
-                        </div>
-
-                        {!isCompact && isActive && (
-                          <ChevronRight className="h-3.5 w-3.5 text-emerald-400/80 shrink-0" />
-                        )}
+                        />
                       </Link>
 
-                      {/* Floating Tooltip in Rail Mode */}
-                      {isCompact && (
-                        <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 hidden group-hover:flex items-center">
-                          <div className="rounded-xl border border-slate-700/80 bg-slate-900/95 px-2.5 py-1.5 text-xs font-semibold text-slate-100 shadow-xl shadow-black/50 backdrop-blur-md whitespace-nowrap">
-                            {item.title}
-                          </div>
+                      {/* Tooltip in Rail Mode */}
+                      <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2 z-50 hidden group-hover:flex items-center">
+                        <div className="rounded-md border border-[#EDE9FE] bg-white px-2 py-1 text-xs font-semibold text-slate-900 shadow-md dark:border-[#222038] dark:bg-[#131221] dark:text-white whitespace-nowrap">
+                          {item.title}
                         </div>
-                      )}
+                      </div>
                     </div>
                   );
                 })}
@@ -257,7 +366,7 @@ export function Sidebar({
 
   return (
     <>
-      {/* 1. MOBILE BACKDROP & SLIDE-OVER DRAWER (<1024px) */}
+      {/* 1. MOBILE BACKDROP & DRAWER */}
       <AnimatePresence>
         {isMobileOpen && (
           <div className="fixed inset-0 z-50 lg:hidden">
@@ -266,59 +375,69 @@ export function Sidebar({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeMobile}
-              className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+              className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             />
 
             <motion.aside
-              initial={{ x: -300 }}
+              initial={{ x: -280 }}
               animate={{ x: 0 }}
-              exit={{ x: -300 }}
+              exit={{ x: -280 }}
               transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              className="fixed inset-y-0 left-0 z-50 flex h-full w-72 flex-col border-r border-slate-800 bg-[#0b0d14] text-slate-300 shadow-2xl"
+              className="fixed inset-y-0 left-0 z-50 flex h-full w-64 flex-col border-r border-[#EDE9FE] bg-white text-slate-800 shadow-2xl dark:border-[#222038] dark:bg-[#131221] dark:text-slate-200"
             >
-              {/* Mobile Drawer Header */}
-              <div className="flex h-16 items-center justify-between px-4 border-b border-slate-800/80 bg-[#0d0f18]/60 backdrop-blur-md">
-                <Link href="/dashboard" onClick={closeMobile} className="flex items-center space-x-3 group">
+              {/* Header */}
+              <div className="flex h-14 items-center justify-between px-3.5 border-b border-[#EDE9FE] dark:border-[#222038]">
+                <Link href="/dashboard" onClick={closeMobile} className="flex items-center space-x-2.5 group">
                   {logoUrl ? (
-                    <img src={logoUrl} alt={appName} className="h-8 w-8 object-contain rounded-lg shrink-0" />
+                    <img src={logoUrl} alt={appName} className="h-6 w-6 object-contain rounded-md shrink-0" />
                   ) : (
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white font-extrabold text-sm shadow-md shadow-emerald-500/20">
-                      B
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#120F24] dark:bg-[#7C55F8] text-white font-bold text-xs shadow-xs">
+                      {appName?.trim().charAt(0).toUpperCase() || 'B'}
                     </div>
                   )}
-                  <div className="flex flex-col">
-                    <span className="font-bold text-sm tracking-tight text-white">{appName}</span>
-                  </div>
+                  <span className="font-bold text-sm tracking-tight text-[#1C1938] dark:text-white">{appName}</span>
                 </Link>
 
                 <button
                   type="button"
                   onClick={closeMobile}
-                  className="rounded-lg p-1.5 text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors"
+                  className="rounded-md p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
                   aria-label="Close mobile menu"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
-              {/* Navigation Items */}
               {renderNavList(false)}
 
-              {/* Mobile User Footer */}
-              <div className="p-3 border-t border-slate-800/80 bg-[#090b10]">
-                <div className="flex items-center justify-between rounded-xl bg-slate-900/80 border border-slate-800/80 p-2.5">
-                  <div className="flex items-center space-x-2.5 min-w-0">
-                    <span className="relative flex h-2 w-2 shrink-0">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                    </span>
-                    <div className="flex flex-col min-w-0">
-                      <span className="text-xs font-semibold text-slate-200 capitalize truncate">
-                        {userRole.replace('_', ' ')}
-                      </span>
-                      <span className="text-[10px] text-slate-500">Connected</span>
-                    </div>
-                  </div>
+              {/* Minimalist Mobile Footer */}
+              <div className="p-2.5 border-t border-[#EDE9FE] dark:border-[#222038] flex items-center justify-between">
+                <div className="flex items-center space-x-1.5 min-w-0">
+                  <span className="h-2 w-2 rounded-full bg-[#7047EB]" />
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 capitalize truncate">
+                    {userRole?.replace('_', ' ') || 'Admin'}
+                  </span>
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <Link
+                    href="/profile"
+                    onClick={closeMobile}
+                    className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:text-[#7047EB] hover:bg-[#F5F3FF] dark:hover:bg-[#1A182B] dark:hover:text-[#B4A6F7] transition-colors"
+                    title="Account Profile"
+                  >
+                    <User className="h-3.5 w-3.5" />
+                  </Link>
+
+                  <form action={logoutAction}>
+                    <button
+                      type="submit"
+                      className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                      title="Log out"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                    </button>
+                  </form>
                 </div>
               </div>
             </motion.aside>
@@ -326,11 +445,11 @@ export function Sidebar({
         )}
       </AnimatePresence>
 
-      {/* 2. DESKTOP PERMANENT SIDEBAR (>=1024px) WITH DUAL MODE: EXPANDED (260px) vs RAIL (72px) */}
+      {/* 2. DESKTOP PERMANENT SIDEBAR */}
       <motion.aside
         initial={false}
         animate={{
-          width: isCollapsed ? 72 : 260,
+          width: isCollapsed ? 58 : 216,
         }}
         transition={{
           type: 'spring',
@@ -338,38 +457,36 @@ export function Sidebar({
           stiffness: 300,
         }}
         className={cn(
-          'hidden lg:flex relative z-40 h-screen shrink-0 flex-col border-r border-slate-800/80 bg-[#0b0d14] text-slate-300 select-none overflow-hidden transition-colors',
+          'hidden lg:flex relative z-40 h-full shrink-0 flex-col border-r border-[#EDE9FE] dark:border-[#222038] bg-white dark:bg-[#131221] select-none overflow-hidden',
           className
         )}
       >
         <div className="flex h-full w-full flex-col justify-between">
           {/* Header */}
-          <div className="flex h-16 shrink-0 items-center justify-between px-3.5 border-b border-slate-800/80 bg-[#0d0f18]/40 backdrop-blur-md">
+          <div className="flex h-14 shrink-0 items-center justify-between px-3 border-b border-[#EDE9FE] dark:border-[#222038]">
             {!isCollapsed ? (
               <div className="flex items-center justify-between w-full">
-                <Link href="/dashboard" className="flex items-center space-x-3 group min-w-0">
+                <Link href="/dashboard" className="flex items-center space-x-2 group min-w-0">
                   {logoUrl ? (
-                    <img src={logoUrl} alt={appName} className="h-8 w-8 object-contain rounded-lg shrink-0" />
+                    <img src={logoUrl} alt={appName} className="h-6 w-6 object-contain rounded-md shrink-0" />
                   ) : (
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white font-extrabold text-sm shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform duration-200">
-                      B
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#120F24] dark:bg-[#7C55F8] text-white font-bold text-xs shadow-xs group-hover:scale-105 transition-transform duration-150">
+                      {appName?.trim().charAt(0).toUpperCase() || 'B'}
                     </div>
                   )}
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-bold text-sm tracking-tight text-white group-hover:text-emerald-400 transition-colors truncate">
-                      {appName}
-                    </span>
-                  </div>
+                  <span className="font-bold text-sm tracking-tight text-[#1C1938] dark:text-white truncate">
+                    {appName}
+                  </span>
                 </Link>
 
                 <button
                   type="button"
                   onClick={toggleCollapse}
-                  className="rounded-lg p-1.5 text-slate-400 hover:text-white hover:bg-slate-800/70 transition-colors cursor-pointer"
+                  className="rounded-md p-1 text-slate-400 hover:text-[#7047EB] hover:bg-[#F5F3FF] dark:hover:bg-[#1A182B] dark:hover:text-[#B4A6F7] transition-colors cursor-pointer"
                   title="Collapse sidebar (Ctrl+B)"
                   aria-label="Collapse sidebar"
                 >
-                  <PanelLeftClose className="h-4 w-4" />
+                  <PanelLeftClose className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
@@ -377,11 +494,17 @@ export function Sidebar({
                 <button
                   type="button"
                   onClick={toggleCollapse}
-                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white font-extrabold text-sm shadow-md shadow-emerald-500/20 hover:scale-105 transition-all cursor-pointer"
-                  title="Expand sidebar (Ctrl+B)"
-                  aria-label="Expand sidebar"
+                  className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-slate-100 dark:hover:bg-[#1A182B] transition-all cursor-pointer overflow-hidden p-0.5"
+                  title={`Expand sidebar (${appName})`}
+                  aria-label={`Expand sidebar (${appName})`}
                 >
-                  B
+                  {logoUrl ? (
+                    <img src={logoUrl} alt={appName} className="h-5 w-5 object-contain rounded-sm" />
+                  ) : (
+                    <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[#120F24] dark:bg-[#7C55F8] text-white font-bold text-xs shadow-xs hover:scale-105 transition-transform">
+                      {appName?.trim().charAt(0).toUpperCase() || 'B'}
+                    </div>
+                  )}
                 </button>
               </div>
             )}
@@ -390,56 +513,70 @@ export function Sidebar({
           {/* Navigation Section */}
           {renderNavList(isCollapsed)}
 
-          {/* Footer with Rail Expand/Collapse Toggle & Session */}
-          <div className="shrink-0 p-2 border-t border-slate-800/80 bg-[#090b10]/90 space-y-1.5">
-            {/* Quick Toggle Button */}
-            <button
-              type="button"
-              onClick={toggleCollapse}
-              className={cn(
-                'flex items-center rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-colors cursor-pointer',
-                isCollapsed
-                  ? 'h-9 w-9 mx-auto justify-center'
-                  : 'h-8 w-full justify-between px-2.5 text-xs font-medium'
-              )}
-              title={isCollapsed ? 'Expand sidebar (Ctrl+B)' : 'Collapse sidebar (Ctrl+B)'}
-            >
-              {!isCollapsed ? (
-                <>
-                  <div className="flex items-center space-x-2">
-                    <ChevronsLeft className="h-4 w-4 text-slate-400" />
-                    <span>Collapse</span>
-                  </div>
-                  <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-mono text-slate-500">
-                    Ctrl+B
-                  </span>
-                </>
-              ) : (
-                <ChevronsRight className="h-4 w-4 text-slate-400" />
-              )}
-            </button>
-
-            {/* Session Card */}
+          {/* Minimalist, Single-Row Production Footer */}
+          <div className="shrink-0 px-2.5 py-2 border-t border-[#EDE9FE] dark:border-[#222038] bg-white dark:bg-[#131221]">
             {!isCollapsed ? (
-              <div className="flex items-center justify-between rounded-xl bg-slate-900/60 border border-slate-800/80 p-2">
-                <div className="flex items-center space-x-2 min-w-0">
-                  <span className="relative flex h-2 w-2 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              <div className="flex items-center justify-between">
+                {/* User Status Badge */}
+                <div className="flex items-center space-x-1.5 min-w-0">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#7047EB] dark:bg-[#7C55F8]" />
+                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 capitalize truncate">
+                    {userRole?.replace('_', ' ') || 'Admin'}
                   </span>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-[11px] font-semibold text-slate-200 capitalize truncate">
-                      {userRole.replace('_', ' ')}
-                    </span>
-                  </div>
+                </div>
+
+                {/* Minimal Utility Actions */}
+                <div className="flex items-center space-x-1">
+                  {/* User Profile Link */}
+                  <Link
+                    href="/profile"
+                    className="flex h-6.5 w-6.5 items-center justify-center rounded-md text-slate-400 hover:text-[#7047EB] hover:bg-[#F5F3FF] dark:hover:bg-[#1A182B] dark:hover:text-[#B4A6F7] transition-colors"
+                    title="Account Profile"
+                    aria-label="Account Profile"
+                  >
+                    <User className="h-3.5 w-3.5" />
+                  </Link>
+
+                  {/* Help Link */}
+                  <Link
+                    href="/admin/settings"
+                    className="flex h-6.5 w-6.5 items-center justify-center rounded-md text-slate-400 hover:text-[#7047EB] hover:bg-[#F5F3FF] dark:hover:bg-[#1A182B] dark:hover:text-[#B4A6F7] transition-colors"
+                    title="Help & Settings"
+                    aria-label="Help & Settings"
+                  >
+                    <HelpCircle className="h-3.5 w-3.5" />
+                  </Link>
+
+                  {/* Collapse Toggle */}
+                  <button
+                    type="button"
+                    onClick={toggleCollapse}
+                    className="flex h-6.5 w-6.5 items-center justify-center rounded-md text-slate-400 hover:text-slate-700 hover:bg-[#F5F3FF] dark:hover:bg-[#1A182B] dark:hover:text-slate-200 transition-colors cursor-pointer"
+                    title="Collapse sidebar"
+                    aria-label="Collapse sidebar"
+                  >
+                    <ChevronsLeft className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </div>
             ) : (
-              <div className="flex justify-center py-1">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                </span>
+              <div className="flex flex-col items-center space-y-1.5">
+                <Link
+                  href="/profile"
+                  className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:text-[#7047EB] hover:bg-[#F5F3FF] dark:hover:bg-[#1A182B] dark:hover:text-[#B4A6F7] transition-colors"
+                  title="Account Profile"
+                >
+                  <User className="h-3.5 w-3.5" />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={toggleCollapse}
+                  className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:text-slate-700 hover:bg-[#F5F3FF] dark:hover:bg-[#1A182B] dark:hover:text-slate-200 transition-colors cursor-pointer"
+                  title="Expand sidebar"
+                >
+                  <ChevronsRight className="h-3.5 w-3.5" />
+                </button>
               </div>
             )}
           </div>

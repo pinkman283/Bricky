@@ -3,24 +3,24 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex items-center rounded-lg border px-2 py-0.5 text-[11px] font-semibold tracking-tight transition-colors focus:outline-none',
+  'inline-flex items-center rounded border px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold tracking-tight transition-colors focus:outline-none',
   {
     variants: {
       variant: {
         default:
-          'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300',
+          'border-[#EDE9FE] bg-[#F5F3FF] text-[#7047EB] dark:border-[#262442] dark:bg-[#1E1B38] dark:text-purple-300',
         secondary:
-          'border-slate-200 bg-slate-100/90 text-slate-700 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-300',
+          'border-[#EDE9FE] bg-white text-slate-700 dark:border-[#222038] dark:bg-[#151428] dark:text-slate-300',
         destructive:
-          'border-rose-500/25 bg-rose-500/10 text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-300',
+          'border-[#FFE4E6] bg-[#FFF1F2] text-[#E11D48] dark:border-rose-900/40 dark:bg-rose-950/40 dark:text-rose-300',
         outline:
-          'border-slate-200 bg-white text-slate-700 shadow-2xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300',
+          'border-[#EDE9FE] bg-white text-slate-700 shadow-2xs dark:border-[#222038] dark:bg-[#151428] dark:text-slate-300',
         success:
-          'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300',
+          'border-[#D1FAE5] bg-[#ECFDF5] text-[#059669] dark:border-emerald-900/40 dark:bg-emerald-950/40 dark:text-emerald-300',
         warning:
-          'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-300',
+          'border-[#FEF3C7] bg-[#FFFBEB] text-[#D97706] dark:border-amber-900/40 dark:bg-amber-950/40 dark:text-amber-300',
         info:
-          'border-sky-500/25 bg-sky-500/10 text-sky-700 dark:border-sky-500/30 dark:bg-sky-950/40 dark:text-sky-300',
+          'border-[#E0E7FF] bg-[#EEF2FF] text-[#4F46E5] dark:border-indigo-900/40 dark:bg-indigo-950/40 dark:text-indigo-300',
       },
     },
     defaultVariants: {

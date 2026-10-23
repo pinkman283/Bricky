@@ -14,11 +14,6 @@ const ALLOWED_MIME_TYPES = [
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await AuthService.getCurrentUser();
-    if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
     const { searchParams } = new URL(request.url);
     const filePath = searchParams.get('path');
 
@@ -28,6 +23,16 @@ export async function GET(request: NextRequest) {
 
     // Protect against directory traversal
     const safePath = path.normalize(filePath).replace(/^(\.\.(\/|\\|$))+/, '');
+
+    // Public assets (branding logos, favicons) do not require user authentication
+    const isPublicAsset = safePath.startsWith('branding/') || safePath.startsWith('branding\\');
+    if (!isPublicAsset) {
+      const user = await AuthService.getCurrentUser();
+      if (!user) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+    }
+
     const baseDir = path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.LOCAL_STORAGE_DIR || './uploads');
     const fullPath = path.join(/*turbopackIgnore: true*/ baseDir, safePath);
 
@@ -41,15 +46,23 @@ export async function GET(request: NextRequest) {
       let contentType = 'application/octet-stream';
 
       if (ext === '.pdf') contentType = 'application/pdf';
-      else if (ext === '.jpg' || ext === '.jpeg') contentType = 'image/jpeg';
+      else if (ext === '.jpg' || ext === '.jpeg' || ext === '.jfif') contentType = 'image/jpeg';
       else if (ext === '.png') contentType = 'image/png';
       else if (ext === '.webp') contentType = 'image/webp';
+      else if (ext === '.svg') contentType = 'image/svg+xml';
+      else if (ext === '.ico') contentType = 'image/x-icon';
+      else if (ext === '.gif') contentType = 'image/gif';
+      else if (ext === '.avif') contentType = 'image/avif';
+
+      const cacheControl = isPublicAsset
+        ? 'public, max-age=86400, stale-while-revalidate=604800'
+        : 'private, max-age=3600';
 
       return new NextResponse(fileBuffer, {
         headers: {
           'Content-Type': contentType,
           'Content-Disposition': `inline; filename="${path.basename(fullPath)}"`,
-          'Cache-Control': 'private, max-age=3600',
+          'Cache-Control': cacheControl,
         },
       });
     } catch {
