@@ -6,8 +6,8 @@ import { eq } from 'drizzle-orm';
 
 export class SupabaseAuthProvider implements IAuthProvider {
   private getSupabaseClient() {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '';
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || '';
     if (!supabaseUrl || !supabaseAnonKey) {
       throw new Error('Supabase client credentials are not configured');
     }

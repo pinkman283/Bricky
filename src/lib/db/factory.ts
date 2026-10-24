@@ -84,6 +84,7 @@ export class DatabaseFactory {
       process.env.POSTGRES_URL ||
       process.env.SUPABASE_DATABASE_URL ||
       process.env.SUPABASE_DIRECT_URL ||
+      process.env.POSTGRES_HOST ||
       '';
     if (url.includes('supabase') || url.includes('pooler')) {
       return 'supabase';
@@ -115,12 +116,22 @@ export class DatabaseFactory {
       return 'memory://bricky_test_db';
     }
 
-    const url =
+    let url =
       process.env.DATABASE_URL ||
       process.env.POSTGRES_URL ||
       process.env.SUPABASE_DATABASE_URL ||
       process.env.SUPABASE_DIRECT_URL ||
       (activeProv === 'local' ? process.env.LOCAL_DATABASE_URL : undefined);
+
+    // Fallback: assemble connection string from discrete POSTGRES_* variables if present
+    if (!url && process.env.POSTGRES_HOST && process.env.POSTGRES_PASSWORD && process.env.POSTGRES_DATABASE) {
+      const host = process.env.POSTGRES_HOST;
+      const pass = encodeURIComponent(process.env.POSTGRES_PASSWORD);
+      const dbName = process.env.POSTGRES_DATABASE;
+      const port = process.env.POSTGRES_PORT || (host.includes('pooler') ? '6543' : '5432');
+      const user = process.env.POSTGRES_USER || 'postgres';
+      url = `postgresql://${user}:${pass}@${host}:${port}/${dbName}${port === '6543' ? '?pgbouncer=true' : ''}`;
+    }
 
     if (!url) {
       throw new Error(
