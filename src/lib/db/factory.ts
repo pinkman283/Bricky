@@ -39,7 +39,8 @@ declare global {
 
 export class DatabaseFactory {
   private static activeProvider: DatabaseProvider = 
-    (process.env.APP_DATABASE_MODE as DatabaseProvider) || 'local';
+    (process.env.APP_DATABASE_MODE as DatabaseProvider) ||
+    (process.env.DATABASE_URL?.includes('supabase') ? 'supabase' : 'local');
 
   /**
    * Helper to sanitize and mask sensitive database URLs
@@ -97,7 +98,10 @@ export class DatabaseFactory {
    */
   public static getConnectionString(provider: DatabaseProvider = this.activeProvider): string {
     if (provider === 'supabase') {
-      const url = process.env.SUPABASE_DATABASE_URL || process.env.SUPABASE_DIRECT_URL;
+      const url =
+        process.env.DATABASE_URL ||
+        process.env.SUPABASE_DATABASE_URL ||
+        process.env.SUPABASE_DIRECT_URL;
       if (!url) {
         throw new Error('Supabase database URL is not configured in environment variables');
       }
@@ -107,7 +111,11 @@ export class DatabaseFactory {
       return 'memory://bricky_test_db';
     }
     // Local provider
-    return process.env.LOCAL_DATABASE_URL || 'postgresql://bricky:bricky_dev_password@localhost:5432/bricky_db';
+    return (
+      process.env.DATABASE_URL ||
+      process.env.LOCAL_DATABASE_URL ||
+      'postgresql://bricky:bricky_dev_password@localhost:5432/bricky_db'
+    );
   }
 
   /**
@@ -132,12 +140,16 @@ export class DatabaseFactory {
       return db;
     }
 
-    // Supabase transaction pooler requires prepare: false
-    const isSupabasePooler = provider === 'supabase' || connString.includes('pooler.supabase.com');
+    // Supabase transaction pooler requires prepare: false (especially on port 6543 or pgbouncer)
+    const isSupabasePooler =
+      provider === 'supabase' ||
+      connString.includes('pooler.supabase.com') ||
+      connString.includes(':6543') ||
+      connString.includes('pgbouncer=true');
 
     const client = postgres(connString, {
       prepare: !isSupabasePooler,
-      max: provider === 'supabase' ? 10 : 20,
+      max: provider === 'supabase' || isSupabasePooler ? 10 : 20,
       idle_timeout: 30,
       connect_timeout: 10,
     });
