@@ -54,8 +54,18 @@ export function LoginForm({ initialError }: LoginFormProps) {
 
     startTransition(async () => {
       try {
-        await loginAction(formData);
+        const res = await loginAction(formData);
+        if (res?.error) {
+          setError(res.error);
+        }
       } catch (err: unknown) {
+        if (
+          err instanceof Error &&
+          (err.message === 'NEXT_REDIRECT' ||
+            (err as any).digest?.startsWith('NEXT_REDIRECT'))
+        ) {
+          return;
+        }
         if (err instanceof Error) {
           setError(err.message);
         } else {
@@ -84,8 +94,8 @@ export function LoginForm({ initialError }: LoginFormProps) {
           >
             Email
           </label>
-          <div className="group relative flex items-center rounded-md border border-white/[0.08] bg-[#0A0816]/90 transition-all duration-150 hover:border-white/[0.14] focus-within:border-[#7047EB] focus-within:ring-1 focus-within:ring-[#7047EB]/30 focus-within:bg-[#0A0816] shadow-inner">
-            <div className="pointer-events-none pl-3 text-slate-500 group-focus-within:text-[#8E6BF7] transition-colors">
+          <div className="relative group">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 group-focus-within:text-[#8E6BF7] transition-colors z-10">
               <Mail className="h-4 w-4" />
             </div>
             <input
@@ -99,7 +109,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@company.com"
               disabled={isPending}
-              className="w-full bg-transparent py-2 pl-2.5 pr-4 text-xs font-normal text-slate-100 placeholder:text-slate-600 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              className="block w-full rounded-md border border-white/[0.08] bg-[#0A0816] py-2 pl-9 pr-4 text-xs font-normal text-slate-100 placeholder:text-slate-600 transition-all duration-150 hover:border-white/[0.14] focus:border-[#7047EB] focus:ring-1 focus:ring-[#7047EB]/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 shadow-inner"
             />
           </div>
         </div>
@@ -121,8 +131,8 @@ export function LoginForm({ initialError }: LoginFormProps) {
               Forgot password?
             </button>
           </div>
-          <div className="group relative flex items-center rounded-md border border-white/[0.08] bg-[#0A0816]/90 transition-all duration-150 hover:border-white/[0.14] focus-within:border-[#7047EB] focus-within:ring-1 focus-within:ring-[#7047EB]/30 focus-within:bg-[#0A0816] shadow-inner">
-            <div className="pointer-events-none pl-3 text-slate-500 group-focus-within:text-[#8E6BF7] transition-colors">
+          <div className="relative group">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 group-focus-within:text-[#8E6BF7] transition-colors z-10">
               <Lock className="h-4 w-4" />
             </div>
             <input
@@ -137,14 +147,14 @@ export function LoginForm({ initialError }: LoginFormProps) {
               onKeyUp={handlePasswordKey}
               placeholder="••••••••••••"
               disabled={isPending}
-              className="w-full bg-transparent py-2 pl-2.5 pr-10 text-xs font-normal text-slate-100 placeholder:text-slate-600 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              className="block w-full rounded-md border border-white/[0.08] bg-[#0A0816] py-2 pl-9 pr-10 text-xs font-normal text-slate-100 placeholder:text-slate-600 transition-all duration-150 hover:border-white/[0.14] focus:border-[#7047EB] focus:ring-1 focus:ring-[#7047EB]/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 shadow-inner"
             />
             <button
               type="button"
               tabIndex={-1}
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-2.5 p-1 rounded text-slate-500 hover:text-slate-300 focus:outline-none transition-colors cursor-pointer"
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300 focus:outline-none transition-colors cursor-pointer z-10"
             >
               {showPassword ? (
                 <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />

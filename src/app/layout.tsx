@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { BrandingRepository } from '@/lib/db/repositories/branding-repository';
@@ -98,7 +99,9 @@ export default async function RootLayout({
         <link rel="icon" href={faviconUrl} type={mimeType} sizes="any" key="dynamic-favicon" />
         <link rel="shortcut icon" href={faviconUrl} type={mimeType} key="dynamic-shortcut-icon" />
         <link rel="apple-touch-icon" href={faviconUrl} key="dynamic-apple-icon" />
-        <script
+        <Script
+          id="theme-initializer"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               try {

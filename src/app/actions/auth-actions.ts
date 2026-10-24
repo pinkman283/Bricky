@@ -4,12 +4,12 @@ import { AuthService } from '@/lib/auth/auth-service';
 import { redirect } from 'next/navigation';
 import { AuditLogRepository } from '@/lib/db/repositories/audit-repository';
 
-export async function loginAction(formData: FormData): Promise<void> {
+export async function loginAction(formData: FormData): Promise<{ error?: string } | void> {
   const email = formData.get('email') as string;
   const password = formData.get('password') as string;
 
   if (!email || !password) {
-    redirect('/login?error=Email+and+password+are+required');
+    return { error: 'Email and password are required' };
   }
 
   try {
@@ -22,8 +22,8 @@ export async function loginAction(formData: FormData): Promise<void> {
       entityId: session.user.id,
     });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Login failed';
-    redirect(`/login?error=${encodeURIComponent(msg)}`);
+    const msg = err instanceof Error ? err.message : 'Invalid email or password';
+    return { error: msg };
   }
 
   redirect('/dashboard');

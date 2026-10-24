@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import type { IAuthProvider, AuthUser, UserRole, SessionData } from './types';
 import { LocalAuthProvider } from './local-provider';
 import { SupabaseAuthProvider } from './supabase-provider';
@@ -10,8 +11,8 @@ export class AuthService {
   private static supabaseProvider = new SupabaseAuthProvider();
 
   public static getProvider(): IAuthProvider {
-    const mode = process.env.APP_DATABASE_MODE;
-    if (mode === 'supabase') {
+    const authProvider = process.env.AUTH_PROVIDER;
+    if (authProvider === 'supabase') {
       return this.supabaseProvider;
     }
     return this.localProvider;
@@ -61,7 +62,7 @@ export class AuthService {
   public static async requireAuth(): Promise<AuthUser> {
     const user = await this.getCurrentUser();
     if (!user) {
-      throw new Error('Unauthorized: Authentication required');
+      redirect('/login');
     }
     return user;
   }
@@ -69,7 +70,7 @@ export class AuthService {
   public static async requireRole(allowedRoles: UserRole[]): Promise<AuthUser> {
     const user = await this.requireAuth();
     if (!allowedRoles.includes(user.role)) {
-      throw new Error(`Forbidden: Role ${user.role} is not authorized for this operation`);
+      redirect('/dashboard');
     }
     return user;
   }

@@ -4,6 +4,8 @@ import { PGlite } from '@electric-sql/pglite';
 import { sql } from 'drizzle-orm';
 import postgres from 'postgres';
 import * as schema from './schema';
+import * as dotenv from 'dotenv';
+dotenv.config();
 
 export type DatabaseProvider = 'local' | 'supabase' | 'pglite';
 
@@ -103,19 +105,24 @@ export class DatabaseFactory {
         process.env.SUPABASE_DATABASE_URL ||
         process.env.SUPABASE_DIRECT_URL;
       if (!url) {
-        throw new Error('Supabase database URL is not configured in environment variables');
+        throw new Error('DATABASE_URL environment variable is not defined. Please configure DATABASE_URL in your environment variables (or Vercel).');
       }
       return url;
     }
     if (provider === 'pglite') {
       return 'memory://bricky_test_db';
     }
-    // Local provider
-    return (
+    // Local / Default provider
+    const url =
       process.env.DATABASE_URL ||
-      process.env.LOCAL_DATABASE_URL ||
-      'postgresql://bricky:bricky_dev_password@localhost:5432/bricky_db'
-    );
+      process.env.LOCAL_DATABASE_URL;
+
+    if (!url) {
+      throw new Error(
+        'DATABASE_URL environment variable is not defined. Please configure DATABASE_URL in your environment variables (or Vercel).'
+      );
+    }
+    return url;
   }
 
   /**
