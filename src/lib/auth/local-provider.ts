@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
-import { eq, and, gt } from 'drizzle-orm';
+import { eq, and, gt, lt } from 'drizzle-orm';
 import { DatabaseFactory } from '../db/factory';
 import { users, sessions } from '../db/schema/users';
 import type { IAuthProvider, AuthUser, SessionData, UserRole } from './types';
@@ -28,6 +28,9 @@ export class LocalAuthProvider implements IAuthProvider {
     if (!isValidPassword) {
       throw new Error('Invalid email or password');
     }
+
+    // Opportunistically prune expired sessions to maintain database hygiene
+    await db.delete(sessions).where(lt(sessions.expiresAt, new Date())).catch(() => {});
 
     // Generate secure session token (32 bytes hex = 64 characters)
     const sessionToken = crypto.randomBytes(32).toString('hex');

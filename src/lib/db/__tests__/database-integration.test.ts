@@ -13,15 +13,23 @@ describe('Database Factory & Integration', () => {
     DatabaseFactory.setProvider('pglite');
     DatabaseFactory.getDatabase(); // initialize pglite client
 
-    // Run the migration DDL into pglite
-    const migrationSql = fs.readFileSync(
-      path.resolve(__dirname, '../../../../drizzle/0000_organic_white_tiger.sql'),
-      'utf-8'
-    );
+    // Run all migration DDLs into pglite in sequence
+    const drizzleDir = path.resolve(__dirname, '../../../../drizzle');
+    const migrationFiles = [
+      '0000_organic_white_tiger.sql',
+      '0001_lean_chimera.sql',
+      '0002_security_rls_and_performance_indexes.sql',
+    ];
 
     const client = globalThis.__bricky_pglite_client__;
     if (client) {
-      await client.exec(migrationSql);
+      for (const file of migrationFiles) {
+        const filePath = path.join(drizzleDir, file);
+        if (fs.existsSync(filePath)) {
+          const sql = fs.readFileSync(filePath, 'utf-8');
+          await client.exec(sql);
+        }
+      }
     }
 
     // Run seed
