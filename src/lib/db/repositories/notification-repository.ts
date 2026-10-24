@@ -1,4 +1,4 @@
-import { desc, eq, and, sql } from 'drizzle-orm';
+import { desc, eq, and, or, isNull, sql } from 'drizzle-orm';
 import { DatabaseFactory } from '../factory';
 import { notifications, type Notification, type NewNotification } from '../schema/notifications';
 
@@ -85,16 +85,22 @@ export class NotificationRepository {
   }
 
   /**
-   * Fetch all notifications with fallback
+   * Fetch all notifications scoped to user or system broadcast
    */
-  static async getNotifications(limit = 20): Promise<Notification[]> {
+  static async getNotifications(limit = 20, userId?: string): Promise<Notification[]> {
     try {
       const db = this.getDb();
-      const records = await db
+      const condition = userId
+        ? or(eq(notifications.userId, userId), isNull(notifications.userId))
+        : undefined;
+
+      const query = db
         .select()
         .from(notifications)
         .orderBy(desc(notifications.createdAt))
         .limit(limit);
+
+      const records = condition ? await query.where(condition) : await query;
 
       if (records && records.length > 0) {
         return records;
@@ -107,15 +113,22 @@ export class NotificationRepository {
   }
 
   /**
-   * Get total count of unread notifications
+   * Get total count of unread notifications for user
    */
-  static async getUnreadCount(): Promise<number> {
+  static async getUnreadCount(userId?: string): Promise<number> {
     try {
       const db = this.getDb();
+      const whereCondition = userId
+        ? and(
+            eq(notifications.isRead, false),
+            or(eq(notifications.userId, userId), isNull(notifications.userId))
+          )
+        : eq(notifications.isRead, false);
+
       const [result] = await db
         .select({ count: sql<number>`count(*)` })
         .from(notifications)
-        .where(eq(notifications.isRead, false));
+        .where(whereCondition);
 
       if (result && typeof result.count === 'number') {
         return Number(result.count);
@@ -130,14 +143,21 @@ export class NotificationRepository {
   /**
    * Mark a single notification as read
    */
-  static async markAsRead(id: string): Promise<boolean> {
+  static async markAsRead(id: string, userId?: string): Promise<boolean> {
     let success = false;
     try {
       const db = this.getDb();
+      const condition = userId
+        ? and(
+            eq(notifications.id, id),
+            or(eq(notifications.userId, userId), isNull(notifications.userId))
+          )
+        : eq(notifications.id, id);
+
       await db
         .update(notifications)
         .set({ isRead: true })
-        .where(eq(notifications.id, id));
+        .where(condition);
       success = true;
     } catch {
       // Fallback
@@ -155,16 +175,23 @@ export class NotificationRepository {
   }
 
   /**
-   * Mark all notifications as read
+   * Mark all notifications as read for current user
    */
-  static async markAllAsRead(): Promise<boolean> {
+  static async markAllAsRead(userId?: string): Promise<boolean> {
     let success = false;
     try {
       const db = this.getDb();
+      const condition = userId
+        ? and(
+            eq(notifications.isRead, false),
+            or(eq(notifications.userId, userId), isNull(notifications.userId))
+          )
+        : eq(notifications.isRead, false);
+
       await db
         .update(notifications)
         .set({ isRead: true })
-        .where(eq(notifications.isRead, false));
+        .where(condition);
       success = true;
     } catch {
       // Fallback
@@ -179,12 +206,19 @@ export class NotificationRepository {
   }
 
   /**
-   * Dismiss / delete a notification
+   * Dismiss / delete a notification scoped to user
    */
-  static async deleteNotification(id: string): Promise<boolean> {
+  static async deleteNotification(id: string, userId?: string): Promise<boolean> {
     try {
       const db = this.getDb();
-      await db.delete(notifications).where(eq(notifications.id, id));
+      const condition = userId
+        ? and(
+            eq(notifications.id, id),
+            or(eq(notifications.userId, userId), isNull(notifications.userId))
+          )
+        : eq(notifications.id, id);
+
+      await db.delete(notifications).where(condition);
     } catch {
       // Fallback
     }

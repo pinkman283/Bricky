@@ -251,6 +251,46 @@ export class DatabaseFactory {
     const safeId = this.getSafeIdentifier(url);
     const start = Date.now();
 
+    // Prevent Server-Side Request Forgery (SSRF) when custom URLs are tested in production
+    if (customUrl) {
+      try {
+        const parsed = new URL(customUrl);
+        if (parsed.protocol !== 'postgres:' && parsed.protocol !== 'postgresql:') {
+          return {
+            success: false,
+            provider,
+            message: 'Invalid protocol. Only postgresql:// connection URIs are permitted.',
+            safeIdentifier: safeId,
+          };
+        }
+        const hostname = parsed.hostname.toLowerCase();
+        const isInternal =
+          hostname === 'localhost' ||
+          hostname === '127.0.0.1' ||
+          hostname === '0.0.0.0' ||
+          hostname.startsWith('169.254.') ||
+          hostname.startsWith('10.') ||
+          hostname.startsWith('192.168.') ||
+          /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(hostname);
+
+        if (process.env.NODE_ENV === 'production' && isInternal) {
+          return {
+            success: false,
+            provider,
+            message: 'Connecting to private or internal network addresses is prohibited.',
+            safeIdentifier: safeId,
+          };
+        }
+      } catch {
+        return {
+          success: false,
+          provider,
+          message: 'Invalid database connection URI format.',
+          safeIdentifier: safeId,
+        };
+      }
+    }
+
     if (provider === 'pglite' || url.startsWith('memory://')) {
       return {
         success: true,

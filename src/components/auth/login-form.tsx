@@ -16,9 +16,10 @@ import {
 
 interface LoginFormProps {
   initialError?: string;
+  supportEmail?: string | null;
 }
 
-export function LoginForm({ initialError }: LoginFormProps) {
+export function LoginForm({ initialError, supportEmail }: LoginFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -234,7 +235,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
               <div className="rounded-md border border-white/[0.08] bg-[#0A0816] p-2.5 text-xs">
                 <p className="text-slate-500 text-[10px]">Administrator Contact:</p>
                 <p className="font-mono text-[#8E6BF7] font-medium mt-0.5 text-xs">
-                  ss@gmail.com
+                  {supportEmail || 'support@bricky.construction'}
                 </p>
               </div>
             </div>

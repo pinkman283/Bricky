@@ -239,6 +239,19 @@ export async function updateUserRoleAction(userId: string, newRole: UserRole) {
 export async function toggleUserActiveAction(userId: string, isActive: boolean) {
   const admin = await AuthService.requireRole(['super_admin', 'admin']);
 
+  if (admin.id === userId && !isActive) {
+    throw new Error('You cannot deactivate your own administrative account.');
+  }
+
+  const targetUser = await UserManagementRepository.findById(userId);
+  if (!targetUser) {
+    throw new Error('Target user not found.');
+  }
+
+  if (targetUser.role === 'super_admin' && admin.role !== 'super_admin') {
+    throw new Error('Only Super Administrators can modify Super Administrator accounts.');
+  }
+
   const updated = await UserManagementRepository.toggleActive(userId, isActive);
 
   await AuditLogRepository.log({

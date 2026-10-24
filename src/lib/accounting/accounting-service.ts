@@ -1,7 +1,8 @@
-import { eq, and } from 'drizzle-orm';
+import { eq, and, lte, gte } from 'drizzle-orm';
 import { DatabaseFactory } from '../db/factory';
 import {
   chartOfAccounts,
+  fiscalPeriods,
   journalEntries,
   journalEntryLines,
   type Account,
@@ -102,6 +103,33 @@ export class AccountingService {
     }
 
     const db = this.getDb();
+
+    // Verify that the entry date does not fall within a closed fiscal period
+    try {
+      const [closedPeriod] = await db
+        .select()
+        .from(fiscalPeriods)
+        .where(
+          and(
+            eq(fiscalPeriods.isClosed, true),
+            lte(fiscalPeriods.startDate, input.entryDate),
+            gte(fiscalPeriods.endDate, input.entryDate)
+          )
+        )
+        .limit(1);
+
+      if (closedPeriod) {
+        throw new Error(
+          `Accounting Restriction: Cannot post transactions into closed fiscal period '${closedPeriod.name}'.`
+        );
+      }
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message.startsWith('Accounting Restriction:')) {
+        throw err;
+      }
+      // Continue if table doesn't exist yet
+    }
+
     const entryNumber = input.entryNumber || (await this.generateEntryNumber());
 
     return await (db as any).transaction(async (tx: any) => {

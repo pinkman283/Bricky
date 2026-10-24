@@ -21,23 +21,23 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Missing file path' }, { status: 400 });
     }
 
-    // Protect against directory traversal
-    const safePath = path.normalize(filePath).replace(/^(\.\.(\/|\\|$))+/, '');
+    const baseDir = path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.LOCAL_STORAGE_DIR || './uploads');
+    const fullPath = path.resolve(baseDir, filePath);
 
-    // Public assets (branding logos, favicons) do not require user authentication
-    const isPublicAsset = safePath.startsWith('branding/') || safePath.startsWith('branding\\');
+    // Strictly ensure path does not escape storage directory
+    if (!fullPath.startsWith(baseDir)) {
+      return NextResponse.json({ error: 'Invalid file path' }, { status: 403 });
+    }
+
+    // Public assets (branding logos, favicons) reside strictly in the 'branding' subdirectory
+    const brandingDir = path.resolve(baseDir, 'branding');
+    const isPublicAsset = fullPath.startsWith(brandingDir);
+
     if (!isPublicAsset) {
       const user = await AuthService.getCurrentUser();
       if (!user) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       }
-    }
-
-    const baseDir = path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.LOCAL_STORAGE_DIR || './uploads');
-    const fullPath = path.join(/*turbopackIgnore: true*/ baseDir, safePath);
-
-    if (!fullPath.startsWith(baseDir)) {
-      return NextResponse.json({ error: 'Invalid file path' }, { status: 403 });
     }
 
     try {
@@ -63,6 +63,7 @@ export async function GET(request: NextRequest) {
           'Content-Type': contentType,
           'Content-Disposition': `inline; filename="${path.basename(fullPath)}"`,
           'Cache-Control': cacheControl,
+          'X-Content-Type-Options': 'nosniff',
         },
       });
     } catch {

@@ -2,7 +2,11 @@
 
 import bcrypt from 'bcryptjs';
 import { revalidatePath } from 'next/cache';
-import { AuthService } from '@/lib/auth/auth-service';
+import { cookies } from 'next/headers';
+import { AuthService, SESSION_COOKIE_NAME } from '@/lib/auth/auth-service';
+import { DatabaseFactory } from '@/lib/db/factory';
+import { sessions } from '@/lib/db/schema/users';
+import { eq, and, ne } from 'drizzle-orm';
 import {
   UserManagementRepository,
   updateProfile,
@@ -206,6 +210,20 @@ export async function changePasswordAction(formData: FormData): Promise<ActionRe
     const newHash = await bcrypt.hash(newPassword, salt);
 
     await updatePassword(user.id, newHash);
+
+    // Revoke all other active sessions for this user to invalidate stolen/old tokens
+    try {
+      const cookieStore = await cookies();
+      const currentToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+      const db = DatabaseFactory.getDatabase();
+      if (currentToken) {
+        await db
+          .delete(sessions)
+          .where(and(eq(sessions.userId, user.id), ne(sessions.sessionToken, currentToken)));
+      }
+    } catch (sessionRevokeErr) {
+      console.error('Failed to revoke secondary sessions:', sessionRevokeErr);
+    }
 
     await AuditLogRepository.log({
       userId: user.id,

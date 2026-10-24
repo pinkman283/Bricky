@@ -56,7 +56,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             </div>
           </div>
 
-          <LoginForm initialError={initialError} />
+          <LoginForm initialError={initialError} supportEmail={branding.supportEmail} />
         </div>
       </div>
     </div>

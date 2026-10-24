@@ -393,20 +393,30 @@ export async function createSupplierPaymentAction(formData: FormData): Promise<v
     invoiceId ? [{ invoiceId, allocatedAmount: paymentAmount.toDbPrecision() }] : []
   );
 
-  if (invoiceId) {
-    await PurchaseRepository.applyPaymentToInvoice(invoiceId, paymentAmount.toDbPrecision());
+  try {
+    if (invoiceId) {
+      await PurchaseRepository.applyPaymentToInvoice(invoiceId, paymentAmount.toDbPrecision());
+    }
+
+    await SupplierRepository.adjustBalance(supplierId, paymentAmount.mul(-1).toDbPrecision());
+
+    await AccountingService.postSupplierPaymentJournal({
+      paymentId: payment.id,
+      paymentNumber: payment.paymentNumber,
+      supplierName: supplier.name,
+      amount: paymentAmount.toDbPrecision(),
+      paymentMethod,
+      userId: user.id,
+    });
+  } catch (mutationErr) {
+    // Compensating rollback: Clean up payment and invoice state if downstream accounting fails
+    await PaymentRepository.delete(payment.id).catch(() => {});
+    if (invoiceId) {
+      await PurchaseRepository.revertInvoicePayment(invoiceId, paymentAmount.toDbPrecision()).catch(() => {});
+    }
+    await SupplierRepository.adjustBalance(supplierId, paymentAmount.toDbPrecision()).catch(() => {});
+    throw mutationErr;
   }
-
-  await SupplierRepository.adjustBalance(supplierId, paymentAmount.mul(-1).toDbPrecision());
-
-  await AccountingService.postSupplierPaymentJournal({
-    paymentId: payment.id,
-    paymentNumber: payment.paymentNumber,
-    supplierName: supplier.name,
-    amount: paymentAmount.toDbPrecision(),
-    paymentMethod,
-    userId: user.id,
-  });
 
   await AuditLogRepository.log({
     userId: user.id,
