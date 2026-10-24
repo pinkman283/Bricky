@@ -1,10 +1,16 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { cache } from 'react';
 import type { IAuthProvider, AuthUser, UserRole, SessionData } from './types';
 import { LocalAuthProvider } from './local-provider';
 import { SupabaseAuthProvider } from './supabase-provider';
 
 export const SESSION_COOKIE_NAME = 'bricky_session';
+
+// Per-request cache so multiple Server Components (layout, app shell, dashboard) don't re-query the session
+const getCachedSessionUser = cache(async (token: string, provider: IAuthProvider): Promise<AuthUser | null> => {
+  return await provider.validateSession(token);
+});
 
 export class AuthService {
   private static localProvider = new LocalAuthProvider();
@@ -53,7 +59,7 @@ export class AuthService {
       if (!token) return null;
 
       const provider = this.getProvider();
-      return await provider.validateSession(token);
+      return await getCachedSessionUser(token, provider);
     } catch {
       return null;
     }

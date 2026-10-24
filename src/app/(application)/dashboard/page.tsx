@@ -25,6 +25,7 @@ import {
 import Link from 'next/link';
  
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export default async function DashboardPage() {
   const [
@@ -39,16 +40,16 @@ export default async function DashboardPage() {
   ] = await Promise.all([
     AuthService.getCurrentUser(),
     getActiveProject(),
-    ExpenseRepository.findAll(),
-    SupplierRepository.findAll(),
-    ContractorRepository.findAll(),
-    PurchaseRepository.findAllPOs(),
-    PaymentRepository.findAll(5),
-    AccountingRepository.findJournalEntries(8),
+    ExpenseRepository.findAll().catch(() => []),
+    SupplierRepository.findAll().catch(() => []),
+    ContractorRepository.findAll().catch(() => []),
+    PurchaseRepository.findAllPOs().catch(() => []),
+    PaymentRepository.findAll(5).catch(() => []),
+    AccountingRepository.findJournalEntries(8).catch(() => []),
   ]);
 
   const activeProject = projectData.activeProject;
-  const phases = activeProject ? await ProjectRepository.findPhases(activeProject.id) : [];
+  const phases = activeProject ? await ProjectRepository.findPhases(activeProject.id).catch(() => []) : [];
 
   // Exact Financial Metric Calculations
   const totalBudget = activeProject ? Money.from(activeProject.totalBudget) : Money.from(0);

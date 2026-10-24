@@ -28,11 +28,12 @@ import {
 import Link from 'next/link';
  
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export default async function ProjectsPage() {
   const [{ activeProject }, projectsWithStats] = await Promise.all([
     getActiveProject(),
-    ProjectRepository.findAllWithStats(),
+    ProjectRepository.findAllWithStats().catch(() => []),
   ]);
 
   // Aggregate stats across all projects

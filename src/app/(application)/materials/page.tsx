@@ -13,6 +13,7 @@ import { DeleteMaterialButton } from '@/components/materials/delete-material-but
 
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 async function createMaterialAction(formData: FormData) {
   'use server';
@@ -36,7 +37,7 @@ async function createMaterialAction(formData: FormData) {
 }
 
 export default async function MaterialsPage() {
-  const materialsList = await InventoryRepository.findAllMaterials();
+  const materialsList = await InventoryRepository.findAllMaterials().catch(() => []);
 
   return (
     <>

@@ -217,7 +217,7 @@ export class DatabaseFactory {
     const client = postgres(connString, {
       prepare: false, // MANDATORY for Supabase transaction pooler (port 6543)
       ssl: isLocal ? false : 'require',
-      max: 1,         // Best practice for serverless environments (prevents connection exhaustion)
+      max: 10,        // Allow concurrent query execution for Promise.all on pages like /dashboard
       idle_timeout: 20,
       connect_timeout: 5,
       onnotice: () => {}, // Suppress noisy server notice messages

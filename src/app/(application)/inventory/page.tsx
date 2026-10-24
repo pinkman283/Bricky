@@ -13,6 +13,7 @@ import { revalidatePath } from 'next/cache';
 import { Money } from '@/lib/accounting/decimal-math';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 const getCategoryColor = (category?: string) => {
   switch (category?.toLowerCase()) {
@@ -66,12 +67,12 @@ async function recordMovementAction(formData: FormData) {
 export default async function InventoryPage() {
   const [{ activeProject }, materialsList] = await Promise.all([
     getActiveProject(),
-    InventoryRepository.findAllMaterials(),
+    InventoryRepository.findAllMaterials().catch(() => []),
   ]);
 
   const [projectStock, movementsList] = await Promise.all([
-    activeProject ? InventoryRepository.findStockByProject(activeProject.id) : [],
-    activeProject ? InventoryRepository.findMovements(activeProject.id) : [],
+    activeProject ? InventoryRepository.findStockByProject(activeProject.id).catch(() => []) : [],
+    activeProject ? InventoryRepository.findMovements(activeProject.id).catch(() => []) : [],
   ]);
 
   return (
