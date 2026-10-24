@@ -1,7 +1,7 @@
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import { DatabaseFactory } from './factory';
 import * as dotenv from 'dotenv';
-dotenv.config();
+dotenv.config({ quiet: true });
 
 async function runMigrations() {
   console.log('🔄 Checking database connection and applying migrations...');

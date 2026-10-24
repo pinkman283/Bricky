@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import * as dotenv from 'dotenv';
-dotenv.config();
+dotenv.config({ quiet: true });
 
 import { DatabaseFactory } from './factory';
 import {
