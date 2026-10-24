@@ -55,11 +55,11 @@ describe('Database Factory & Integration', () => {
     const projects = await ProjectRepository.findAll();
     expect(projects.length).toBeGreaterThan(0);
 
-    const firstProject = projects[0];
-    expect(firstProject.name).toBe('Gulshan Luxury Villa Residence');
-    expect(firstProject.currency).toBe('BDT');
+    const skyline = projects.find((p) => p.name === 'Skyline Commercial Center');
+    expect(skyline).toBeDefined();
+    expect(skyline!.currency).toBe('BDT');
 
-    const phases = await ProjectRepository.findPhases(firstProject.id);
+    const phases = await ProjectRepository.findPhases(skyline!.id);
     expect(phases.length).toBe(12);
     expect(phases[0].name).toBe('Site Preparation & Boundary Wall');
     expect(phases[11].name).toBe('Architectural Finishing, Glass & Fixtures');

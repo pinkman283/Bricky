@@ -25,6 +25,8 @@ import {
 import Link from 'next/link';
 import { DeletePhaseButton } from '@/components/phases/delete-phase-button';
 
+export const dynamic = 'force-dynamic';
+
 interface PhasesPageProps {
   searchParams?: Promise<{ projectId?: string }>;
 }

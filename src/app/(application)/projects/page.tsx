@@ -26,6 +26,8 @@ import {
   FolderGit2,
 } from 'lucide-react';
 import Link from 'next/link';
+ 
+export const dynamic = 'force-dynamic';
 
 export default async function ProjectsPage() {
   const [{ activeProject }, projectsWithStats] = await Promise.all([

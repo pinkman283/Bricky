@@ -24,19 +24,36 @@ export class BrandingRepository {
     }
 
     // Default configuration if not yet initialized
-    const [created] = await db
-      .insert(brandingSettings)
-      .values({
+    try {
+      const [created] = await db
+        .insert(brandingSettings)
+        .values({
+          appName: 'Bricky',
+          appDescription: 'Construction Accounting & Financial Lifecycle Management',
+          primaryColor: '#0f766e',
+          accentColor: '#f97316',
+          sidebarBg: 'dark',
+          supportEmail: 'support@bricky.construction',
+        })
+        .returning();
+
+      return created;
+    } catch {
+      return {
+        id: 'default',
         appName: 'Bricky',
         appDescription: 'Construction Accounting & Financial Lifecycle Management',
         primaryColor: '#0f766e',
         accentColor: '#f97316',
         sidebarBg: 'dark',
         supportEmail: 'support@bricky.construction',
-      })
-      .returning();
-
-    return created;
+        logoUrl: null,
+        logoDarkUrl: null,
+        faviconUrl: null,
+        loginBannerUrl: null,
+        updatedAt: new Date(),
+      };
+    }
   }
 
   static async updateSettings(data: Partial<NewBrandingSetting>): Promise<BrandingSetting> {

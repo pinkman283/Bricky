@@ -4,8 +4,6 @@ import { PGlite } from '@electric-sql/pglite';
 import { sql } from 'drizzle-orm';
 import postgres from 'postgres';
 import * as schema from './schema';
-import * as dotenv from 'dotenv';
-dotenv.config();
 
 export type DatabaseProvider = 'local' | 'supabase' | 'pglite';
 
@@ -40,10 +38,6 @@ declare global {
 }
 
 export class DatabaseFactory {
-  private static activeProvider: DatabaseProvider = 
-    (process.env.APP_DATABASE_MODE as DatabaseProvider) ||
-    (process.env.DATABASE_URL?.includes('supabase') ? 'supabase' : 'local');
-
   /**
    * Helper to sanitize and mask sensitive database URLs
    */
@@ -62,7 +56,7 @@ export class DatabaseFactory {
   }
 
   /**
-   * Extract safe host & db name
+   * Extract safe host & db name without passwords
    */
   public static getSafeIdentifier(url?: string): string {
     if (!url) return 'Unknown / Unconfigured';
@@ -76,17 +70,34 @@ export class DatabaseFactory {
   }
 
   /**
-   * Get the active database provider name
+   * Get the active database provider name dynamically
    */
   public static getProvider(): DatabaseProvider {
-    return this.activeProvider;
+    if (globalThis.__bricky_active_provider__) {
+      return globalThis.__bricky_active_provider__;
+    }
+    if (process.env.APP_DATABASE_MODE) {
+      return process.env.APP_DATABASE_MODE as DatabaseProvider;
+    }
+    const url =
+      process.env.DATABASE_URL ||
+      process.env.POSTGRES_URL ||
+      process.env.SUPABASE_DATABASE_URL ||
+      process.env.SUPABASE_DIRECT_URL ||
+      '';
+    if (url.includes('supabase') || url.includes('pooler')) {
+      return 'supabase';
+    }
+    if (url.startsWith('memory://')) {
+      return 'pglite';
+    }
+    return process.env.NODE_ENV === 'production' && url ? 'supabase' : 'local';
   }
 
   /**
    * Set active provider in-memory (for provider testing / dynamic switching)
    */
   public static setProvider(provider: DatabaseProvider) {
-    this.activeProvider = provider;
     globalThis.__bricky_active_provider__ = provider;
     globalThis.__bricky_db_instance__ = undefined;
     if (globalThis.__bricky_pg_client__) {
@@ -98,8 +109,9 @@ export class DatabaseFactory {
   /**
    * Get connection string for the current active provider
    */
-  public static getConnectionString(provider: DatabaseProvider = this.activeProvider): string {
-    if (provider === 'pglite') {
+  public static getConnectionString(provider?: DatabaseProvider): string {
+    const activeProv = provider || this.getProvider();
+    if (activeProv === 'pglite') {
       return 'memory://bricky_test_db';
     }
 
@@ -108,10 +120,12 @@ export class DatabaseFactory {
       process.env.POSTGRES_URL ||
       process.env.SUPABASE_DATABASE_URL ||
       process.env.SUPABASE_DIRECT_URL ||
-      (provider === 'local' ? process.env.LOCAL_DATABASE_URL : undefined);
+      (activeProv === 'local' ? process.env.LOCAL_DATABASE_URL : undefined);
 
     if (!url) {
-      throw new Error('DATABASE_URL is not set.');
+      throw new Error(
+        'DATABASE_URL is not set. Please ensure DATABASE_URL (or POSTGRES_URL / SUPABASE_DATABASE_URL) is defined in your Vercel Project Environment Variables.'
+      );
     }
     return url;
   }
@@ -120,7 +134,7 @@ export class DatabaseFactory {
    * Initialize or return the shared Drizzle ORM instance
    */
   public static getDatabase() {
-    const provider = this.activeProvider;
+    const provider = this.getProvider();
 
     if (globalThis.__bricky_db_instance__ && globalThis.__bricky_active_provider__ === provider) {
       return globalThis.__bricky_db_instance__;
@@ -140,12 +154,17 @@ export class DatabaseFactory {
 
     const isLocal = connString.includes('localhost') || connString.includes('127.0.0.1');
 
+    if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_DB) {
+      console.log(`[DatabaseFactory] Initializing client: ${this.getSafeIdentifier(connString)} (mode: ${provider})`);
+    }
+
     const client = postgres(connString, {
       prepare: false, // MANDATORY for Supabase transaction pooler (port 6543)
       ssl: isLocal ? false : 'require',
-      max: 1,         // Best practice for serverless environments
+      max: 1,         // Best practice for serverless environments (prevents connection exhaustion)
       idle_timeout: 20,
       connect_timeout: 10,
+      onnotice: () => {}, // Suppress noisy server notice messages
     });
 
     const db = drizzlePostgres(client, { schema });
@@ -161,7 +180,7 @@ export class DatabaseFactory {
    * Perform database health check with latency measurement
    */
   public static async getHealth(): Promise<DatabaseHealth> {
-    const provider = this.activeProvider;
+    const provider = this.getProvider();
     const connString = this.getConnectionString(provider);
     const safeId = this.getSafeIdentifier(connString);
     const start = Date.now();
