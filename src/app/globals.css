@@ -73,6 +73,7 @@
     color: var(--foreground);
     letter-spacing: -0.012em;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    transition: background-color 250ms ease, color 250ms ease;
   }
 
   select, input, textarea, button {
@@ -81,81 +82,26 @@
 }
 
 /* ==========================================================================
-   Smooth 60fps Native View Transitions (Theme Switching)
-   GPU-Accelerated Circular Wipe & Butter-Smooth Cross-Fade
+   Smooth Hardware-Accelerated Theme Switching (Zero Stutter)
    ========================================================================== */
-
-/* Prevent Chromium blend mode artifacts and isolation issues */
-::view-transition-image-pair(root) {
-  isolation: isolate;
-}
-
-::view-transition-group(root) {
-  animation: none !important;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal !important;
-  height: 100%;
-  overflow: clip;
-}
-
-/* Old screen stays 100% stable and fully opaque underneath (no transparency dips) */
-::view-transition-old(root) {
-  z-index: 1;
-}
-
-/* New screen reveals smoothly on top with hardware-accelerated clip path */
-::view-transition-new(root) {
-  z-index: 999999;
-  will-change: clip-path;
-}
-
-/* Fallback pure cross-fade when no spatial origin is provided */
-.theme-fade-transition::view-transition-new(root) {
-  animation: theme-fade-in 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes theme-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Disable live DOM CSS property transitions and pause keyframes during capture to eliminate post-transition snap/flick */
-html.theme-transition-lock,
-html.theme-transition-lock *,
-html.theme-transition-lock *::before,
-html.theme-transition-lock *::after {
-  transition: none !important;
-  animation-play-state: paused !important;
-}
-
-/* Reduced motion preference */
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(root),
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0.01ms !important;
-    animation-name: none !important;
-  }
-}
-
-/* Fallback for legacy browsers without document.startViewTransition */
 html.theme-transitioning,
 html.theme-transitioning *,
 html.theme-transitioning *::before,
 html.theme-transitioning *::after {
-  transition: background-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
-              color 320ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: background-color 280ms cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 280ms cubic-bezier(0.4, 0, 0.2, 1),
+              color 280ms cubic-bezier(0.4, 0, 0.2, 1),
+              fill 280ms cubic-bezier(0.4, 0, 0.2, 1),
+              stroke 280ms cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 280ms cubic-bezier(0.4, 0, 0.2, 1) !important;
   transition-delay: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transitioning,
+  html.theme-transitioning * {
+    transition: none !important;
+  }
 }
 
 /* Keyframe Animations */

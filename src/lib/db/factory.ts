@@ -99,28 +99,19 @@ export class DatabaseFactory {
    * Get connection string for the current active provider
    */
   public static getConnectionString(provider: DatabaseProvider = this.activeProvider): string {
-    if (provider === 'supabase') {
-      const url =
-        process.env.DATABASE_URL ||
-        process.env.SUPABASE_DATABASE_URL ||
-        process.env.SUPABASE_DIRECT_URL;
-      if (!url) {
-        throw new Error('DATABASE_URL environment variable is not defined. Please configure DATABASE_URL in your environment variables (or Vercel).');
-      }
-      return url;
-    }
     if (provider === 'pglite') {
       return 'memory://bricky_test_db';
     }
-    // Local / Default provider
+
     const url =
       process.env.DATABASE_URL ||
-      process.env.LOCAL_DATABASE_URL;
+      process.env.POSTGRES_URL ||
+      process.env.SUPABASE_DATABASE_URL ||
+      process.env.SUPABASE_DIRECT_URL ||
+      (provider === 'local' ? process.env.LOCAL_DATABASE_URL : undefined);
 
     if (!url) {
-      throw new Error(
-        'DATABASE_URL environment variable is not defined. Please configure DATABASE_URL in your environment variables (or Vercel).'
-      );
+      throw new Error('DATABASE_URL is not set.');
     }
     return url;
   }
@@ -147,17 +138,13 @@ export class DatabaseFactory {
       return db;
     }
 
-    // Supabase transaction pooler requires prepare: false (especially on port 6543 or pgbouncer)
-    const isSupabasePooler =
-      provider === 'supabase' ||
-      connString.includes('pooler.supabase.com') ||
-      connString.includes(':6543') ||
-      connString.includes('pgbouncer=true');
+    const isLocal = connString.includes('localhost') || connString.includes('127.0.0.1');
 
     const client = postgres(connString, {
-      prepare: !isSupabasePooler,
-      max: provider === 'supabase' || isSupabasePooler ? 10 : 20,
-      idle_timeout: 30,
+      prepare: false, // MANDATORY for Supabase transaction pooler (port 6543)
+      ssl: isLocal ? false : 'require',
+      max: 1,         // Best practice for serverless environments
+      idle_timeout: 20,
       connect_timeout: 10,
     });
 
@@ -246,15 +233,13 @@ export class DatabaseFactory {
 
     let tempClient: postgres.Sql | null = null;
     try {
-      const isPooler =
-        provider === 'supabase' ||
-        url.includes('pooler.supabase.com') ||
-        url.includes(':6543') ||
-        url.includes('pgbouncer=true');
+      const isLocal = url.includes('localhost') || url.includes('127.0.0.1');
       tempClient = postgres(url, {
-        prepare: !isPooler,
+        prepare: false,
+        ssl: isLocal ? false : 'require',
         max: 1,
-        connect_timeout: 5,
+        idle_timeout: 20,
+        connect_timeout: 10,
       });
 
       await tempClient`SELECT 1`;
