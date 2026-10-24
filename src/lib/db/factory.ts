@@ -239,7 +239,11 @@ export class DatabaseFactory {
 
     let tempClient: postgres.Sql | null = null;
     try {
-      const isPooler = provider === 'supabase' || url.includes('pooler.supabase.com');
+      const isPooler =
+        provider === 'supabase' ||
+        url.includes('pooler.supabase.com') ||
+        url.includes(':6543') ||
+        url.includes('pgbouncer=true');
       tempClient = postgres(url, {
         prepare: !isPooler,
         max: 1,
