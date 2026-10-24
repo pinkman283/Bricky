@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrandingRepository } from '@/lib/db/repositories/branding-repository';
+import { BrandingRepository, DEFAULT_BRANDING } from '@/lib/db/repositories/branding-repository';
 import { LoginForm } from '@/components/auth/login-form';
 import { Building2 } from 'lucide-react';
 
@@ -10,7 +10,10 @@ interface LoginPageProps {
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const branding = await BrandingRepository.getSettings();
+  let branding = DEFAULT_BRANDING;
+  try {
+    branding = await BrandingRepository.getSettings();
+  } catch {}
   const resolvedParams = searchParams ? await searchParams : undefined;
   const initialError = resolvedParams?.error;
 

@@ -108,6 +108,28 @@ export class DatabaseFactory {
   }
 
   /**
+   * Helper to extract project reference identifier from various Supabase URL formats
+   */
+  public static extractProjectRef(extraSources: (string | undefined)[] = []): string | undefined {
+    const sources = [
+      ...extraSources,
+      process.env.SUPABASE_URL,
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+      process.env.POSTGRES_HOST,
+      process.env.DATABASE_URL,
+      process.env.POSTGRES_URL,
+      process.env.SUPABASE_DATABASE_URL,
+      process.env.SUPABASE_DIRECT_URL,
+    ];
+    for (const src of sources) {
+      if (!src) continue;
+      const match = src.match(/(?:https?:\/\/|db\.|postgres\.)([a-z0-9]{15,35})(?:\.supabase\.co|[:@.])/i);
+      if (match?.[1]) return match[1];
+    }
+    return undefined;
+  }
+
+  /**
    * Get connection string for the current active provider
    */
   public static getConnectionString(provider?: DatabaseProvider): string {
@@ -129,7 +151,14 @@ export class DatabaseFactory {
       const pass = encodeURIComponent(process.env.POSTGRES_PASSWORD);
       const dbName = process.env.POSTGRES_DATABASE;
       const port = process.env.POSTGRES_PORT || (host.includes('pooler') ? '6543' : '5432');
-      const user = process.env.POSTGRES_USER || 'postgres';
+      let user = process.env.POSTGRES_USER || 'postgres';
+
+      // Supabase pooler requires tenant suffix formatted as user.<project-ref>
+      const projectRef = this.extractProjectRef([host]);
+      if (projectRef && !user.includes('.')) {
+        user = `${user}.${projectRef}`;
+      }
+
       url = `postgresql://${user}:${pass}@${host}:${port}/${dbName}${port === '6543' ? '?pgbouncer=true' : ''}`;
     }
 
@@ -138,6 +167,22 @@ export class DatabaseFactory {
         'DATABASE_URL is not set. Please ensure DATABASE_URL (or POSTGRES_URL / SUPABASE_DATABASE_URL) is defined in your Vercel Project Environment Variables.'
       );
     }
+
+    // Auto-repair pooler URL if user omitted tenant suffix in pooler username
+    if (url.includes('pooler.supabase.com')) {
+      try {
+        const parsed = new URL(url);
+        const projectRef = this.extractProjectRef();
+        if (projectRef && parsed.username && !parsed.username.includes('.')) {
+          parsed.username = `${parsed.username}.${projectRef}`;
+        }
+        if (parsed.port === '6543' && !parsed.searchParams.has('pgbouncer')) {
+          parsed.searchParams.set('pgbouncer', 'true');
+        }
+        url = parsed.toString();
+      } catch {}
+    }
+
     return url;
   }
 
@@ -174,7 +219,7 @@ export class DatabaseFactory {
       ssl: isLocal ? false : 'require',
       max: 1,         // Best practice for serverless environments (prevents connection exhaustion)
       idle_timeout: 20,
-      connect_timeout: 10,
+      connect_timeout: 5,
       onnotice: () => {}, // Suppress noisy server notice messages
     });
 
