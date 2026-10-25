@@ -40,11 +40,24 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       throw new Error(`Supabase Storage upload failed: ${error.message}`);
     }
 
-    const { data: publicUrlData } = supabase.storage.from(this.bucketName).getPublicUrl(data.path);
+    // Public URLs strictly for branding assets (logos, favicons) so login page and tabs can display them
+    const isPublic = folder === 'branding';
+    let fileUrl = '';
+
+    if (isPublic) {
+      const { data: publicUrlData } = supabase.storage.from(this.bucketName).getPublicUrl(data.path);
+      fileUrl = publicUrlData.publicUrl;
+    } else {
+      // For confidential documents (receipts, invoices, vouchers), generate secure 1-hour signed URL
+      const { data: signedData } = await supabase.storage
+        .from(this.bucketName)
+        .createSignedUrl(data.path, 3600);
+      fileUrl = signedData?.signedUrl || `/api/storage?path=${encodeURIComponent(data.path)}`;
+    }
 
     return {
       filePath: data.path,
-      url: publicUrlData.publicUrl,
+      url: fileUrl,
       fileName,
       sizeBytes: fileBuffer.length,
       mimeType,
@@ -53,8 +66,28 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
 
   async getFileUrl(filePath: string): Promise<string> {
     const supabase = this.getClient();
-    const { data } = supabase.storage.from(this.bucketName).getPublicUrl(filePath);
-    return data.publicUrl;
+    const isPublic = filePath.startsWith('branding/') || filePath.startsWith('branding\\');
+    if (isPublic) {
+      const { data } = supabase.storage.from(this.bucketName).getPublicUrl(filePath);
+      return data.publicUrl;
+    }
+    const { data } = await supabase.storage.from(this.bucketName).createSignedUrl(filePath, 3600);
+    return data?.signedUrl || `/api/storage?path=${encodeURIComponent(filePath)}`;
+  }
+
+  async downloadFile(filePath: string): Promise<{ data: Buffer; contentType?: string } | null> {
+    try {
+      const supabase = this.getClient();
+      const { data, error } = await supabase.storage.from(this.bucketName).download(filePath);
+      if (error || !data) return null;
+      const arrayBuffer = await data.arrayBuffer();
+      return {
+        data: Buffer.from(arrayBuffer),
+        contentType: data.type,
+      };
+    } catch {
+      return null;
+    }
   }
 
   async deleteFile(filePath: string): Promise<void> {

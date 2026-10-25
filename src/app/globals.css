@@ -244,3 +244,61 @@ input:-webkit-autofill:active {
   box-shadow: 0 0 0px 1000px #ffffff inset !important;
   -webkit-box-shadow: 0 0 0px 1000px #ffffff inset !important;
 }
+
+/* ==========================================================================
+   Print & PDF Export Media Styles
+   Hides navigation, sidebars, action bars, and ensures crisp financial reports
+   ========================================================================== */
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm 15mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 11pt !important;
+  }
+
+  nav,
+  aside,
+  header,
+  .no-print,
+  button,
+  [role="button"] {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tfoot {
+    display: table-footer-group;
+  }
+
+  .card, [class*="card"] {
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+}
+

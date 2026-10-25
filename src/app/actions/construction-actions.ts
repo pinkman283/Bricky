@@ -247,6 +247,8 @@ export async function createSupplierInvoiceAction(formData: FormData): Promise<v
   const totalAmountStr = formData.get('totalAmount') as string;
   const invoiceDateStr = formData.get('invoiceDate') as string;
   const dueDateStr = formData.get('dueDate') as string;
+  const purchaseOrderId = (formData.get('purchaseOrderId') as string)?.trim() || undefined;
+  const receiptUrl = (formData.get('receiptUrl') as string)?.trim() || undefined;
 
   const supplier = await SupplierRepository.findById(supplierId);
   if (!supplier) throw new Error('Supplier not found');
@@ -261,12 +263,14 @@ export async function createSupplierInvoiceAction(formData: FormData): Promise<v
     invoiceNumber,
     supplierId,
     projectId,
+    purchaseOrderId: purchaseOrderId || undefined,
     invoiceDate: invoiceDateStr ? new Date(invoiceDateStr) : new Date(),
     dueDate: dueDateStr ? new Date(dueDateStr) : undefined,
     totalAmount: total.toDbPrecision(),
     paidAmount: '0.0000',
     outstandingBalance: total.toDbPrecision(),
     status: 'unpaid',
+    receiptUrl: receiptUrl || undefined,
     createdById: user.id,
   });
 

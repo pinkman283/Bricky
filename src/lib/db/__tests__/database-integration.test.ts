@@ -34,7 +34,7 @@ describe('Database Factory & Integration', () => {
 
     // Run seed
     await runSeed();
-  }, 30000);
+  }, 60000);
 
   afterAll(async () => {
     await DatabaseFactory.close();

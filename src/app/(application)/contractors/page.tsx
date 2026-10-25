@@ -5,10 +5,12 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency, formatDate } from '@/lib/utils';
-import { HardHat } from 'lucide-react';
+import { HardHat, ShieldCheck, Wallet, Calculator } from 'lucide-react';
 import { NewContractorModal } from '@/components/contractors/new-contractor-modal';
 import { DeleteContractorButton } from '@/components/contractors/delete-contractor-button';
 import { ContractorSidePanel } from '@/components/contractors/contractor-side-panel';
+import { ExportButton } from '@/components/ui/export-button';
+import { Money } from '@/lib/accounting/decimal-math';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +21,31 @@ export default async function ContractorsPage() {
     ContractorRepository.findBills(),
     ProjectRepository.findAll(),
     ContractorRepository.generateNextCode(),
+  ]);
+
+  let totalRetention = Money.from(0);
+  let totalOutstanding = Money.from(0);
+  for (const con of contractorsList) {
+    totalRetention = totalRetention.add(con.totalRetentionWithheld);
+    totalOutstanding = totalOutstanding.add(con.outstandingBalance);
+  }
+
+  let totalGross = Money.from(0);
+  let totalAdvances = Money.from(0);
+  for (const row of billsList as any[]) {
+    totalGross = totalGross.add(row.bill.grossAmount);
+    totalAdvances = totalAdvances.add(row.bill.advanceDeduction);
+  }
+
+  const exportHeaders = ['Bill #', 'Date', 'Contractor', 'Gross Amount (BDT)', 'Retention Deduction (BDT)', 'Advance Deduction (BDT)', 'Net Payable (BDT)'];
+  const exportRows = (billsList as any[]).map((row: any) => [
+    row.bill.billNumber,
+    formatDate(row.bill.billDate),
+    row.contractor.name,
+    row.bill.grossAmount,
+    row.bill.retentionDeduction,
+    row.bill.advanceDeduction,
+    row.bill.netPayable,
   ]);
 
   return (
@@ -35,17 +62,86 @@ export default async function ContractorsPage() {
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Manage trade contractors, subcontractors, agreements, and certified progress bills.
+            Manage trade contractors, retention funds, progress billing, and subcontractor certifications.
           </p>
         </div>
 
-        {/* Primary Action Button */}
-        <div className="flex items-center">
+        {/* Action Controls */}
+        <div className="flex items-center space-x-2">
+          <ExportButton
+            filename={`contractor-bills-retention-${new Date().toISOString().split('T')[0]}`}
+            headers={exportHeaders}
+            rows={exportRows}
+            label="Export Bills"
+          />
           <NewContractorModal
             nextCode={nextContractorCode}
             projects={projectsList}
             variant="button"
           />
+        </div>
+      </div>
+
+      {/* Retention & Subcontractor Executive Summary Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="p-4 rounded-md bg-white dark:bg-[#131221] border border-[#EDE9FE] dark:border-[#222038] shadow-xs backdrop-blur-md space-y-2">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Retention Withheld</span>
+            <div className="p-1.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <ShieldCheck className="h-4 w-4" />
+            </div>
+          </div>
+          <div>
+            <div className="text-xl font-bold font-mono text-amber-600 dark:text-amber-400 tracking-tight tabular-nums">
+              {formatCurrency(totalRetention.toFixed(2))}
+            </div>
+            <p className="text-[10px] text-slate-400 mt-0.5">Defect liability safety reserve</p>
+          </div>
+        </div>
+
+        <div className="p-4 rounded-md bg-white dark:bg-[#131221] border border-[#EDE9FE] dark:border-[#222038] shadow-xs backdrop-blur-md space-y-2">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Gross Certified</span>
+            <div className="p-1.5 rounded-md bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">
+              <Calculator className="h-4 w-4" />
+            </div>
+          </div>
+          <div>
+            <div className="text-xl font-bold font-mono text-[#1C1938] dark:text-white tracking-tight tabular-nums">
+              {formatCurrency(totalGross.toFixed(2))}
+            </div>
+            <p className="text-[10px] text-slate-400 mt-0.5">Total trade progress work billed</p>
+          </div>
+        </div>
+
+        <div className="p-4 rounded-md bg-white dark:bg-[#131221] border border-[#EDE9FE] dark:border-[#222038] shadow-xs backdrop-blur-md space-y-2">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Advances Recovered</span>
+            <div className="p-1.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400">
+              <Wallet className="h-4 w-4" />
+            </div>
+          </div>
+          <div>
+            <div className="text-xl font-bold font-mono text-sky-600 dark:text-sky-400 tracking-tight tabular-nums">
+              {formatCurrency(totalAdvances.toFixed(2))}
+            </div>
+            <p className="text-[10px] text-slate-400 mt-0.5">Mobilization advance recoupment</p>
+          </div>
+        </div>
+
+        <div className="p-4 rounded-md bg-white dark:bg-[#131221] border border-[#EDE9FE] dark:border-[#222038] shadow-xs backdrop-blur-md space-y-2">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Outstanding Net Due</span>
+            <div className="p-1.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400">
+              <HardHat className="h-4 w-4" />
+            </div>
+          </div>
+          <div>
+            <div className="text-xl font-bold font-mono text-rose-600 dark:text-rose-400 tracking-tight tabular-nums">
+              {formatCurrency(totalOutstanding.toFixed(2))}
+            </div>
+            <p className="text-[10px] text-slate-400 mt-0.5">Current subcontractor payables</p>
+          </div>
         </div>
       </div>
 

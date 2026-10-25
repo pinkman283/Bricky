@@ -16,6 +16,7 @@ import {
 import { Money } from '@/lib/accounting/decimal-math';
 import { getActiveProject } from '@/lib/project/active-project';
 import { EditBudgetModal } from '@/components/budgets/edit-budget-modal';
+import { ExportButton } from '@/components/ui/export-button';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,6 +46,23 @@ export default async function BudgetsPage() {
     ? Math.min(Math.round((totalActual.toNumber() / totalPlanned.toNumber()) * 100), 999)
     : 0;
 
+  const exportHeaders = ['Phase Code', 'Phase Name', 'Planned Budget (BDT)', 'Actual Cost (BDT)', 'Variance (BDT)', 'Burn Rate (%)', 'Status'];
+  const exportRows = phases.map((ph) => {
+    const planned = Money.from(ph.plannedBudget);
+    const actual = Money.from(ph.actualCost);
+    const variance = planned.sub(actual);
+    const pct = planned.isPositive() ? Math.round((actual.toNumber() / planned.toNumber()) * 100) : 0;
+    return [
+      ph.code,
+      ph.name,
+      ph.plannedBudget,
+      ph.actualCost,
+      variance.toDbPrecision(),
+      `${pct}%`,
+      ph.status,
+    ];
+  });
+
   return (
     <>
       {/* Top Header */}
@@ -61,6 +79,14 @@ export default async function BudgetsPage() {
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Compare planned allocations against realized actual expenditures per project phase.
           </p>
+        </div>
+        <div className="flex items-center space-x-2">
+          <ExportButton
+            filename={`project-budgets-${new Date().toISOString().split('T')[0]}`}
+            headers={exportHeaders}
+            rows={exportRows}
+            label="Export Variance"
+          />
         </div>
       </div>
 

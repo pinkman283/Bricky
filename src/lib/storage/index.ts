@@ -7,8 +7,17 @@ export class StorageService {
   private static supabaseAdapter = new SupabaseStorageAdapter();
 
   public static getAdapter(): IStorageAdapter {
-    const mode = process.env.STORAGE_MODE || (process.env.APP_DATABASE_MODE === 'supabase' ? 'supabase' : 'local');
-    if (mode === 'supabase') {
+    if (process.env.STORAGE_MODE) {
+      return process.env.STORAGE_MODE === 'supabase' ? this.supabaseAdapter : this.localAdapter;
+    }
+    // In production or serverless environments (Vercel), local disk is read-only. Auto-select Supabase if configured.
+    if (
+      (process.env.NODE_ENV === 'production' || process.env.VERCEL) &&
+      (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL)
+    ) {
+      return this.supabaseAdapter;
+    }
+    if (process.env.APP_DATABASE_MODE === 'supabase') {
       return this.supabaseAdapter;
     }
     return this.localAdapter;

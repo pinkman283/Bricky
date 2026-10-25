@@ -16,22 +16,56 @@ import { FinancialCharts } from '@/components/dashboard/financial-charts';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { Money } from '@/lib/accounting/decimal-math';
 import {
-  Calendar,
   Plus,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
 } from 'lucide-react';
 import Link from 'next/link';
- 
+import { DateRangeFilter } from '@/components/ui/date-range-filter';
+
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-export default async function DashboardPage() {
+interface DashboardPageProps {
+  searchParams?: Promise<{ range?: string }>;
+}
+
+function isWithinRange(date: Date, range: string): boolean {
+  if (range === 'all') return true;
+  const now = new Date();
+  const d = new Date(date);
+  switch (range) {
+    case 'today':
+      return d.toDateString() === now.toDateString();
+    case 'week': {
+      const startOfWeek = new Date(now);
+      startOfWeek.setDate(now.getDate() - now.getDay());
+      startOfWeek.setHours(0, 0, 0, 0);
+      return d >= startOfWeek;
+    }
+    case 'month':
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    case 'quarter': {
+      const currentQuarter = Math.floor(now.getMonth() / 3);
+      const expenseQuarter = Math.floor(d.getMonth() / 3);
+      return d.getFullYear() === now.getFullYear() && expenseQuarter === currentQuarter;
+    }
+    case 'year':
+      return d.getFullYear() === now.getFullYear();
+    default:
+      return true;
+  }
+}
+
+export default async function DashboardPage({ searchParams }: DashboardPageProps) {
+  const resolvedParams = searchParams ? await searchParams : undefined;
+  const currentRange = resolvedParams?.range;
+
   const [
     user,
     projectData,
-    expensesList,
+    expensesListRaw,
     suppliersList,
     contractorsList,
     purchaseOrdersList,
@@ -47,6 +81,10 @@ export default async function DashboardPage() {
     PaymentRepository.findAll(5).catch(() => []),
     AccountingRepository.findJournalEntries(8).catch(() => []),
   ]);
+
+  const expensesList = currentRange
+    ? expensesListRaw.filter((exp) => isWithinRange(exp.expenseDate, currentRange))
+    : expensesListRaw;
 
   const activeProject = projectData.activeProject;
   const phases = activeProject ? await ProjectRepository.findPhases(activeProject.id).catch(() => []) : [];
@@ -123,10 +161,7 @@ export default async function DashboardPage() {
         {/* Clean Header Action Controls */}
         <div className="flex items-center space-x-2">
           {/* Date Filter */}
-          <div className="inline-flex items-center space-x-1.5 rounded-md border border-[#EDE9FE] dark:border-[#222038] bg-white dark:bg-[#131224] px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-2xs">
-            <Calendar className="h-3.5 w-3.5 text-[#7047EB]" />
-            <span>This month</span>
-          </div>
+          <DateRangeFilter />
 
           {/* Secondary Action: Journals */}
           <Link

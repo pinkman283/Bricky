@@ -8,11 +8,23 @@ import { Button } from '@/components/ui/button';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { FileSpreadsheet, RotateCcw, CheckCircle2, AlertTriangle, ArrowRight, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
+import { ExportButton } from '@/components/ui/export-button';
 
 export const dynamic = 'force-dynamic';
 
 export default async function JournalEntriesPage() {
   const entries = await AccountingRepository.findJournalEntries(100);
+
+  const exportHeaders = ['Entry #', 'Date', 'Description', 'Ref Type', 'Debit Total (BDT)', 'Credit Total (BDT)', 'Status'];
+  const exportRows = entries.map((je) => [
+    je.entryNumber,
+    formatDate(je.entryDate),
+    je.description,
+    je.referenceType || 'manual',
+    je.totalDebit,
+    je.totalCredit,
+    je.status,
+  ]);
 
   return (
     <>
@@ -31,9 +43,15 @@ export default async function JournalEntriesPage() {
           </p>
         </div>
         <div className="flex items-center space-x-2">
+          <ExportButton
+            filename={`journal-entries-${new Date().toISOString().split('T')[0]}`}
+            headers={exportHeaders}
+            rows={exportRows}
+            label="Export Register"
+          />
           <Link
             href="/accounting/trial-balance"
-            className="inline-flex items-center justify-center rounded-md bg-[#7047EB] hover:bg-[#5E35DC] px-3.5 py-2 text-xs font-semibold text-white shadow-md shadow-xs hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] transition-all duration-200"
+            className="inline-flex items-center justify-center rounded-md bg-[#7047EB] hover:bg-[#5E35DC] px-3.5 py-2 text-xs font-semibold text-white shadow-xs active:scale-[0.98] transition-all duration-200"
           >
             <span>Trial Balance</span>
             <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
@@ -94,10 +112,10 @@ export default async function JournalEntriesPage() {
                         {je.referenceType || 'manual'}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold text-[#1C1938] dark:text-white">
+                    <TableCell className="text-right font-mono tabular-nums text-xs font-bold text-[#1C1938] dark:text-white">
                       {formatCurrency(je.totalDebit)}
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold text-[#1C1938] dark:text-white">
+                    <TableCell className="text-right font-mono tabular-nums text-xs font-bold text-[#1C1938] dark:text-white">
                       {formatCurrency(je.totalCredit)}
                     </TableCell>
                     <TableCell className="text-center">

@@ -21,23 +21,57 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Missing file path' }, { status: 400 });
     }
 
-    const baseDir = path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.LOCAL_STORAGE_DIR || './uploads');
-    const fullPath = path.resolve(baseDir, filePath);
-
-    // Strictly ensure path does not escape storage directory
-    if (!fullPath.startsWith(baseDir)) {
-      return NextResponse.json({ error: 'Invalid file path' }, { status: 403 });
-    }
-
-    // Public assets (branding logos, favicons) reside strictly in the 'branding' subdirectory
-    const brandingDir = path.resolve(baseDir, 'branding');
-    const isPublicAsset = fullPath.startsWith(brandingDir);
+    // Clean and normalize the path
+    const normalizedPath = filePath.replace(/^(\.\.(\/|\\|$))+/, '').replace(/\\/g, '/').replace(/^\/+/, '');
+    const isPublicAsset = normalizedPath.startsWith('branding/') || normalizedPath.startsWith('branding');
 
     if (!isPublicAsset) {
       const user = await AuthService.getCurrentUser();
       if (!user) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       }
+    }
+
+    const mode = process.env.STORAGE_MODE || (process.env.APP_DATABASE_MODE === 'supabase' ? 'supabase' : 'local');
+
+    // Handle Supabase Cloud Storage
+    if (mode === 'supabase') {
+      const adapter = StorageService.getAdapter() as any;
+      if (adapter && typeof adapter.downloadFile === 'function') {
+        const fileObj = await adapter.downloadFile(normalizedPath);
+        if (fileObj?.data) {
+          const ext = path.extname(normalizedPath).toLowerCase();
+          let contentType = fileObj.contentType || 'application/octet-stream';
+          if (ext === '.pdf') contentType = 'application/pdf';
+          else if (ext === '.jpg' || ext === '.jpeg' || ext === '.jfif') contentType = 'image/jpeg';
+          else if (ext === '.png') contentType = 'image/png';
+          else if (ext === '.webp') contentType = 'image/webp';
+          else if (ext === '.svg') contentType = 'image/svg+xml';
+          else if (ext === '.ico') contentType = 'image/x-icon';
+
+          return new NextResponse(fileObj.data, {
+            headers: {
+              'Content-Type': contentType,
+              'Content-Disposition': `inline; filename="${path.basename(normalizedPath)}"`,
+              'Cache-Control': isPublicAsset ? 'public, max-age=86400, stale-while-revalidate=604800' : 'private, max-age=3600',
+              'X-Content-Type-Options': 'nosniff',
+            },
+          });
+        }
+      }
+
+      // Fallback: redirect to public/signed Supabase URL
+      const redirectUrl = await StorageService.getUrl(normalizedPath);
+      return NextResponse.redirect(redirectUrl, 307);
+    }
+
+    // Handle Local Disk Storage
+    const baseDir = path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.LOCAL_STORAGE_DIR || './uploads');
+    const fullPath = path.resolve(baseDir, normalizedPath);
+
+    // Strictly ensure path does not escape storage directory
+    if (!fullPath.startsWith(baseDir)) {
+      return NextResponse.json({ error: 'Invalid file path' }, { status: 403 });
     }
 
     try {

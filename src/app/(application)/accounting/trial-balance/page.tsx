@@ -6,11 +6,24 @@ import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/lib/utils';
 import { FileCheck2, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
+import { ExportButton } from '@/components/ui/export-button';
 
 export const dynamic = 'force-dynamic';
 
 export default async function TrialBalancePage() {
   const trialBalance = await AccountingRepository.getTrialBalance();
+
+  const exportHeaders = ['Account Code', 'Account Name', 'Account Type', 'Debit (BDT)', 'Credit (BDT)'];
+  const exportRows = [
+    ...trialBalance.items.map((item) => [
+      item.code,
+      item.name,
+      item.type,
+      Number(item.netDebit) > 0 ? item.netDebit : '0.00',
+      Number(item.netCredit) > 0 ? item.netCredit : '0.00',
+    ]),
+    ['', 'Total Trial Balance', '', trialBalance.totalDebit, trialBalance.totalCredit],
+  ];
 
   return (
     <>
@@ -22,6 +35,14 @@ export default async function TrialBalancePage() {
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Summary of all account debit and credit balances.
           </p>
+        </div>
+        <div className="flex items-center space-x-2">
+          <ExportButton
+            filename={`trial-balance-${new Date().toISOString().split('T')[0]}`}
+            headers={exportHeaders}
+            rows={exportRows}
+            label="Export Statement"
+          />
         </div>
       </div>
 
@@ -118,10 +139,10 @@ export default async function TrialBalancePage() {
                       {item.type}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-semibold text-[#1C1938] dark:text-white">
+                  <TableCell className="text-right font-mono tabular-nums text-xs font-semibold text-[#1C1938] dark:text-white">
                     {Number(item.netDebit) > 0 ? formatCurrency(item.netDebit) : '-'}
                   </TableCell>
-                  <TableCell className="text-right font-mono text-xs font-semibold text-[#1C1938] dark:text-white">
+                  <TableCell className="text-right font-mono tabular-nums text-xs font-semibold text-[#1C1938] dark:text-white">
                     {Number(item.netCredit) > 0 ? formatCurrency(item.netCredit) : '-'}
                   </TableCell>
                 </TableRow>
@@ -132,10 +153,10 @@ export default async function TrialBalancePage() {
                 <TableCell colSpan={3} className="text-right uppercase text-xs tracking-wider text-slate-600 dark:text-slate-300">
                   Total Trial Balance:
                 </TableCell>
-                <TableCell className="text-right font-mono text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
+                <TableCell className="text-right font-mono tabular-nums text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
                   {formatCurrency(trialBalance.totalDebit)}
                 </TableCell>
-                <TableCell className="text-right font-mono text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
+                <TableCell className="text-right font-mono tabular-nums text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
                   {formatCurrency(trialBalance.totalCredit)}
                 </TableCell>
               </TableRow>

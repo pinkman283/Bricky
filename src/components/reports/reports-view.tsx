@@ -25,6 +25,7 @@ import { EditExpenseModal } from './edit-expense-modal';
 import { DeleteExpenseButton } from '@/components/expenses/delete-expense-button';
 import { EditInvoiceModal } from './edit-invoice-modal';
 import { DeleteInvoiceButton } from '@/components/purchases/delete-invoice-button';
+import { ExportButton } from '@/components/ui/export-button';
 
 export interface ExpenseItem {
   id: string;
@@ -279,6 +280,22 @@ export function ReportsView({
               className="w-full rounded-md border border-slate-200 bg-slate-50/70 pl-8 pr-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-hidden dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-100"
             />
           </div>
+
+          <ExportButton
+            filename={`financial-report-${timeFilter}-${new Date().toISOString().split('T')[0]}`}
+            headers={['Record #', 'Date', 'Payee / Vendor', 'Category / Type', 'Description', 'Method', 'Total (BDT)']}
+            rows={filteredExpenses.map((e) => [
+              e.expenseNumber,
+              formatDate(e.expenseDate || e.createdAt),
+              e.payeeName,
+              e.category,
+              e.description,
+              e.paymentMethod,
+              e.totalAmount,
+            ])}
+            label="Export CSV"
+            showPrint={false}
+          />
 
           <button
             type="button"

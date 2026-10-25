@@ -14,6 +14,9 @@ import Link from 'next/link';
 import { Money } from '@/lib/accounting/decimal-math';
 import { getActiveProject } from '@/lib/project/active-project';
 import { DeleteExpenseButton } from '@/components/expenses/delete-expense-button';
+import { ExportButton } from '@/components/ui/export-button';
+import { ReceiptBadge } from '@/components/ui/receipt-badge';
+import { FileUploadDropzone } from '@/components/ui/file-upload-dropzone';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,6 +50,19 @@ export default async function ExpensesPage() {
     }
   }
 
+  const exportHeaders = ['Expense #', 'Date', 'Payee / Contractor', 'Category', 'Description', 'Method', 'Total (BDT)', 'Status', 'Has Receipt'];
+  const exportRows = expensesList.map((exp) => [
+    exp.expenseNumber,
+    formatDate(exp.expenseDate),
+    exp.payeeName,
+    exp.category,
+    exp.description,
+    exp.paymentMethod,
+    exp.totalAmount,
+    exp.journalEntryId ? 'Posted' : 'Draft',
+    exp.receiptUrl ? 'Yes' : 'No',
+  ]);
+
   return (
     <>
       {/* Header */}
@@ -63,6 +79,14 @@ export default async function ExpensesPage() {
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Record, track, and reconcile on-site construction expenditures and petty cash disbursements.
           </p>
+        </div>
+        <div className="flex items-center space-x-2">
+          <ExportButton
+            filename={`expenses-ledger-${new Date().toISOString().split('T')[0]}`}
+            headers={exportHeaders}
+            rows={exportRows}
+            label="Export Expenses"
+          />
         </div>
       </div>
 
@@ -161,6 +185,7 @@ export default async function ExpensesPage() {
                   <TableHead className="w-24">Category</TableHead>
                   <TableHead className="w-20">Method</TableHead>
                   <TableHead className="text-right w-28">Amount (৳)</TableHead>
+                  <TableHead className="w-20 text-center">Receipt</TableHead>
                   <TableHead className="w-16 text-center">Status</TableHead>
                   <TableHead className="w-14 text-center">Action</TableHead>
                 </TableRow>
@@ -168,7 +193,7 @@ export default async function ExpensesPage() {
               <TableBody>
                 {expensesList.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={9} className="text-center py-12 text-slate-400 text-xs">
+                    <TableCell colSpan={10} className="text-center py-12 text-slate-400 text-xs">
                       No expenses recorded yet. Use the form on the right to log a site expense.
                     </TableCell>
                   </TableRow>
@@ -216,6 +241,9 @@ export default async function ExpensesPage() {
                         </TableCell>
                         <TableCell className="text-right font-mono text-xs font-bold text-[#1C1938] dark:text-white tabular-nums whitespace-nowrap">
                           {formatCurrency(exp.totalAmount)}
+                        </TableCell>
+                        <TableCell className="text-center whitespace-nowrap">
+                          <ReceiptBadge receiptUrl={exp.receiptUrl} />
                         </TableCell>
                         <TableCell className="text-center whitespace-nowrap">
                           {exp.journalEntryId ? (
@@ -393,6 +421,9 @@ export default async function ExpensesPage() {
                   <Input name="expenseDate" type="date" className="text-xs" />
                 </div>
               </div>
+
+              {/* Receipt / Invoice Voucher Attachment */}
+              <FileUploadDropzone name="receiptUrl" folder="receipts" />
 
               <Button
                 type="submit"
